@@ -6,10 +6,10 @@
 drafts/
 *.draft.mdx
 
-# Legacy starter kit files
+# Legacy starter kit files not part of this project's docs
 essentials/
 api-reference/
 ai-tools/
 /quickstart.mdx
-development.mdx
+/development.mdx
 snippets/

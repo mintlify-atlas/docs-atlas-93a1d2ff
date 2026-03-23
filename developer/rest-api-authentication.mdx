@@ -65,7 +65,7 @@ curl -u username:YOUR_API_KEY \
 ```
 
 <Warning>
-  HTTP Basic Auth transmits credentials with every request. Always use HTTPS when using Basic Auth.
+  HTTP Basic Auth transmits credentials with every request. Always use HTTPS when using Basic Auth. Users with two-factor authentication (2FA) enabled cannot use username/password Basic Auth — they must use their API key instead.
 </Warning>
 
 ## OAuth2 (Doorkeeper)
@@ -153,10 +153,27 @@ curl -X POST https://redmine.example.com/oauth/token \
   -d "grant_type=refresh_token"
 ```
 
+## Admin: impersonating users
+
+Administrators can make API requests on behalf of another user by adding the `X-Redmine-Switch-User` header with the target user's login name:
+
+```bash
+curl -H "X-Redmine-API-Key: ADMIN_API_KEY" \
+  -H "X-Redmine-Switch-User: john.doe" \
+  https://redmine.example.com/issues.json
+```
+
+The response will reflect what the impersonated user can see. Redmine returns `412 Precondition Failed` if the specified login does not exist or is not active.
+
+<Note>
+  This header is only honored when the requesting user is an administrator.
+</Note>
+
 ## Choosing an authentication method
 
 | Method | Best for |
 |--------|----------|
 | API key (header) | Server-to-server integrations, scripts, CI pipelines. |
-| HTTP Basic Auth | Quick local testing. |
+| HTTP Basic Auth | Quick local testing (not available for users with 2FA). |
 | OAuth2 | Third-party applications acting on behalf of users. |
+| X-Redmine-Switch-User | Admin automation acting on behalf of specific users. |

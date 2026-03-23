@@ -118,7 +118,7 @@ Common `include` values per resource:
 
 | Resource | Supported values |
 |----------|------------------|
-| Issue | `journals`, `relations`, `changesets`, `attachments`, `allowed_statuses` |
+| Issue | `journals`, `relations`, `changesets`, `attachments`, `children`, `watchers`, `allowed_statuses` |
 | Project | `trackers`, `issue_categories`, `enabled_modules` |
 | User | `memberships`, `groups` |
 
@@ -192,7 +192,7 @@ Redmine does not enforce rate limiting by default. If you are running Redmine be
 
 ## Quick reference
 
-<Columns cols={2}>
+<CardGroup cols={2}>
   <Card title="Authentication" icon="key" href="/developer/rest-api-authentication">
     API key, HTTP Basic Auth, and OAuth2.
   </Card>
@@ -211,4 +211,4 @@ Redmine does not enforce rate limiting by default. If you are running Redmine be
   <Card title="Wiki API" icon="book" href="/developer/rest-api-wiki">
     Read and write wiki pages.
   </Card>
-</Columns>
+</CardGroup>

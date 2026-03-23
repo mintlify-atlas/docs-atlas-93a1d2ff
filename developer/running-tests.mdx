@@ -106,7 +106,7 @@ bundle exec rake test:units
 
 ## System tests (Capybara)
 
-System tests drive a real browser via Capybara and require **Chrome** to be installed and available on your `PATH`. The `webdrivers` gem manages ChromeDriver automatically.
+System tests drive a real browser via Capybara and require **Chrome** to be installed and available on your `PATH`. Redmine uses `selenium-webdriver` (>= 4.11.0) to communicate with ChromeDriver. You need to have ChromeDriver installed and available on your `PATH` as well.
 
 ```bash
 rails test:system
@@ -256,7 +256,7 @@ npx stylelint "app/assets/stylesheets/**/*.css"
   </Accordion>
 
   <Accordion title="Capybara tests fail: Chrome not found">
-    Install Google Chrome and make sure `google-chrome` or `google-chrome-stable` is on your `PATH`. The `webdrivers` gem handles ChromeDriver automatically once Chrome is available.
+    Install Google Chrome and make sure `google-chrome` or `google-chrome-stable` is on your `PATH`. Also install ChromeDriver matching your Chrome version and ensure it is on your `PATH`. Redmine uses `selenium-webdriver` to communicate with ChromeDriver.
   </Accordion>
 
   <Accordion title="SCM tests are skipped">

@@ -58,10 +58,17 @@ See [Authentication options](/admin/authentication) for more detail on each meth
 
 | Setting | Default | Description |
 |---------|---------|-------------|
-| `sys_api_enabled` | `0` | Enable the Redmine REST API for repository management. |
+| `rest_api_enabled` | `0` | Enable the REST web service API. **Must be set to `1` before any API calls will work.** |
+| `jsonp_enabled` | `0` | Enable JSONP support for the REST API (cross-domain browser requests). |
+| `webhooks_enabled` | `0` | Enable outgoing webhooks for Redmine events. |
+| `sys_api_enabled` | `0` | Enable the internal repository management API (used by `reposman.rb`). |
 | `sys_api_key` | *(empty)* | API key required for repository management requests. |
 | `mail_handler_api_enabled` | `0` | Enable the inbound email API endpoint. |
 | `mail_handler_api_key` | *(empty)* | API key for the inbound email endpoint. |
+
+<Warning>
+  The REST API is **disabled by default**. Go to **Administration → Settings → API** and enable **Enable REST web service** before making any API calls.
+</Warning>
 
 ## Email notifications
 

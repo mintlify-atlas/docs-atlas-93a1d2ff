@@ -78,7 +78,7 @@ Returns a paginated list of issues visible to the authenticated user.
 </ParamField>
 
 <ParamField query="include" type="string">
-  Comma-separated list of associations to embed. Valid values: `journals`, `relations`, `changesets`, `attachments`, `allowed_statuses`.
+  Comma-separated list of associations to embed. Valid values: `journals`, `relations`, `changesets`, `attachments`, `children`, `watchers`, `allowed_statuses`.
 </ParamField>
 
 <ParamField query="offset" type="number" default="0">
@@ -144,7 +144,7 @@ Returns a single issue by ID.
 ### Query parameters
 
 <ParamField query="include" type="string">
-  Comma-separated list of associations to embed. Valid values: `journals`, `relations`, `changesets`, `attachments`, `allowed_statuses`.
+  Comma-separated list of associations to embed. Valid values: `journals`, `relations`, `changesets`, `attachments`, `children`, `watchers`, `allowed_statuses`.
 </ParamField>
 
 ### Example

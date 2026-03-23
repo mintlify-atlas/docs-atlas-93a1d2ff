@@ -7,7 +7,7 @@ Each Redmine project has its own wiki — a set of collaboratively edited pages 
 
 <CardGroup cols={3}>
   <Card title="Create pages" icon="file-plus">
-    Write and edit pages with Textile or Markdown formatting.
+    Write and edit pages with CommonMark (Markdown) or Textile formatting.
   </Card>
   <Card title="Page history" icon="clock-rotate-left">
     View, compare, and restore previous versions of any page.
@@ -35,7 +35,7 @@ A **Wiki** link appears in the project sidebar. The first time you visit it, you
     Click **New page** and enter the page title. Titles are automatically capitalised and spaces are replaced with underscores internally. Only letters, digits, hyphens, and underscores are allowed — commas, dots, slashes, question marks, semicolons, and pipes are removed.
   </Step>
   <Step title="Write content">
-    Enter your content in the text area. Redmine supports Textile and Markdown depending on your instance configuration.
+    Enter your content in the text area. Redmine supports CommonMark (Markdown) and Textile depending on your instance configuration. CommonMark is the default.
   </Step>
   <Step title="Set the parent page (optional)">
     Enter a **Parent page** to nest this page under another in the hierarchy.
@@ -55,35 +55,8 @@ A **Wiki** link appears in the project sidebar. The first time you visit it, you
 ## Text formatting
 
 <Tabs>
-  <Tab title="Textile">
-    Redmine's default formatter. Key syntax:
-
-    ```textile
-    h1. Heading 1
-    h2. Heading 2
-
-    **bold**, _italic_, +underline+, -strikethrough-
-
-    * Unordered list item
-    # Ordered list item
-
-    |_. Header 1|_. Header 2|
-    | Cell 1    | Cell 2    |
-
-    "Link text":http://example.com
-
-    [[Another Wiki Page]]
-    [[Another Wiki Page|Link label]]
-
-    {{toc}} — inserts a table of contents
-
-    <pre><code class="ruby">
-    puts "Hello, Redmine!"
-    </code></pre>
-    ```
-  </Tab>
-  <Tab title="Markdown">
-    Available when your Redmine instance is configured to use Markdown:
+  <Tab title="CommonMark (default)">
+    The default formatter since Redmine 5.0. Uses the CommonMark Markdown specification via the `commonmarker` gem.
 
     ```markdown
     # Heading 1
@@ -104,10 +77,29 @@ A **Wiki** link appears in the project sidebar. The first time you visit it, you
     [[Another Wiki Page|Link label]]
 
     {{toc}} — inserts a table of contents
+    ```
+  </Tab>
+  <Tab title="Textile">
+    Available when your administrator has configured Textile as the text formatting option.
 
-    ~~~ruby
-    puts "Hello, Redmine!"
-    ~~~
+    ```textile
+    h1. Heading 1
+    h2. Heading 2
+
+    **bold**, _italic_, +underline+, -strikethrough-
+
+    * Unordered list item
+    # Ordered list item
+
+    |_. Header 1|_. Header 2|
+    | Cell 1    | Cell 2    |
+
+    "Link text":http://example.com
+
+    [[Another Wiki Page]]
+    [[Another Wiki Page|Link label]]
+
+    {{toc}} — inserts a table of contents
     ```
   </Tab>
 </Tabs>
