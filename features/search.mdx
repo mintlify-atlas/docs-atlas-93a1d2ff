@@ -1,0 +1,122 @@
+---
+title: "Search"
+description: "Search across issues, wiki pages, news, forums, changesets, and more within a project or across all projects."
+---
+
+Redmine's search finds content across all major resource types. You can scope a search to the current project, a project's subprojects, your own projects, your bookmarked projects, or all projects globally.
+
+## Performing a search
+
+<Steps>
+  <Step title="Open search">
+    Click the search box in the top navigation bar, or press the shortcut key if configured. Alternatively, go to `/search`.
+  </Step>
+  <Step title="Enter a query">
+    Type one or more keywords. By default, all words must be present in the results (**all words** mode).
+  </Step>
+  <Step title="Select the scope">
+    Choose how broadly to search:
+
+    - **This project** — current project only
+    - **This project and subprojects** — includes all descendant projects
+    - **My projects** — all projects you are a member of
+    - **My bookmarks** — projects you have bookmarked
+    - **All projects** — all projects visible to you
+  </Step>
+  <Step title="Choose content types">
+    Check or uncheck the content types to include in the results.
+  </Step>
+  <Step title="Apply options and search">
+    Adjust search options and click **Search**.
+  </Step>
+</Steps>
+
+<Note>
+  If you type a number (or `#` followed by a number) in the search box, Redmine redirects you directly to the issue with that ID, bypassing the search results page.
+</Note>
+
+## Search scope
+
+| Scope | Description |
+|---|---|
+| **This project** | Searches only within the currently open project. |
+| **This project and subprojects** | Includes the current project and all its descendants. |
+| **My projects** | All projects where you are a member. |
+| **My bookmarks** | Projects you have starred or bookmarked. |
+| **All projects** | Every project visible to you (including public projects). |
+
+<Info>
+  When searching within a specific project, the **Projects** content type is removed from the scope automatically, since you are already inside a project.
+</Info>
+
+## Searchable content types
+
+Redmine indexes the following content types:
+
+| Content type | Fields searched |
+|---|---|
+| **Issues** | Subject, description |
+| **News** | Title, summary, description |
+| **Documents** | Title, description |
+| **Changesets** | Comments/commit messages |
+| **Wiki pages** | Title, body text |
+| **Messages** (forums) | Subject, content |
+| **Projects** | Name, identifier, description |
+
+You can restrict the search to only certain content types by checking the corresponding boxes on the search page.
+
+## Search options
+
+<AccordionGroup>
+  <Accordion title="All words">
+    When enabled (the default), results must contain all search terms. Disable this option to return results that contain any of the terms.
+  </Accordion>
+  <Accordion title="Titles only">
+    When enabled, only the title or subject field is searched, not the body content. Useful for finding a specific issue or page by its exact name.
+  </Accordion>
+  <Accordion title="Search in attachments">
+    When enabled, the file names of attachments are included in the search. Note that file contents are not indexed — only the attachment file name is matched.
+  </Accordion>
+  <Accordion title="Open issues only">
+    When enabled for an issues search, only issues with a non-closed status are returned.
+  </Accordion>
+</AccordionGroup>
+
+## Understanding results
+
+Results are grouped by content type and sorted by relevance. Each result shows:
+
+- **Type icon** — identifies whether the result is an issue, wiki page, news item, etc.
+- **Title or subject** — links to the resource
+- **Project name** — the project the resource belongs to
+- **Date** — the creation or last-updated date
+- **Excerpt** — a snippet of matching content with search terms highlighted
+
+## Pagination
+
+Results are paginated. The number of results per page is controlled by **Administration → Settings → Results per page** (default: 10). For API requests, pagination uses the standard `offset` and `limit` parameters.
+
+## Searching via the API
+
+The search endpoint is available at `GET /search.json` (or `.xml`) with the same query parameters:
+
+```
+GET /search.json?q=login+error&issues=1&open_issues=1&scope=my_projects
+```
+
+See the [REST API](/developer/rest-api-overview) documentation for full parameter details.
+
+<Tip>
+  Save frequently used searches as **Saved queries** on the Issues list page if you regularly filter issues by the same criteria. Saved queries are faster and more predictable than free-text search for structured data.
+</Tip>
+
+## Permissions
+
+Search results are filtered by your project membership and permissions. You only see resources you are allowed to view:
+
+- Issues respect the `view_issues` permission and the issue's `is_private` flag.
+- Wiki pages require `view_wiki_pages`.
+- News requires `view_news`.
+- Forum messages require `view_messages`.
+- Documents require `view_documents`.
+- Changesets require `view_changesets`.

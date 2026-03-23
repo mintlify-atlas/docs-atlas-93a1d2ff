@@ -1,0 +1,117 @@
+---
+title: 'Watchers'
+description: 'Subscribe to issues and wiki pages to receive notifications when they are updated.'
+---
+
+Watchers are users or groups that have subscribed to a specific item — such as an issue or a wiki page — to receive email notifications whenever it changes. Watching an item does not give you any additional permissions; it only controls whether you receive notifications about it.
+
+## What you can watch
+
+<CardGroup cols={2}>
+  <Card title="Issues" icon="circle-dot">
+    Watch an issue to receive notifications whenever it is updated, commented on, reassigned, or has its status changed.
+  </Card>
+  <Card title="Wiki pages" icon="file-lines">
+    Watch a wiki page to be notified when its content is added or edited.
+  </Card>
+  <Card title="News" icon="newspaper">
+    Watch a news item to receive notifications when comments are posted.
+  </Card>
+  <Card title="Forum messages" icon="comments">
+    Watch a forum thread to be notified when new replies are posted.
+  </Card>
+</CardGroup>
+
+## Watching an issue
+
+You can watch or unwatch an issue directly from its detail page.
+
+<Steps>
+  <Step title="Open the issue">
+    Navigate to the issue you want to watch.
+  </Step>
+  <Step title="Click Watch">
+    In the sidebar on the right side of the issue, click the **Watch** link. The link changes to **Unwatch** to confirm you are now watching the issue.
+  </Step>
+  <Step title="Confirm your subscription">
+    Redmine creates a `Watcher` record linking your user account to the issue. You will now receive email notifications for all subsequent changes to the issue.
+  </Step>
+</Steps>
+
+To stop receiving notifications, open the issue and click **Unwatch**.
+
+## Watching a wiki page
+
+<Steps>
+  <Step title="Open the wiki page">
+    Navigate to the project wiki and open the page you want to watch.
+  </Step>
+  <Step title="Click Watch">
+    Click the **Watch** link that appears in the page toolbar. The link changes to **Unwatch** once the watcher record is saved.
+  </Step>
+</Steps>
+
+## Adding watchers to an issue
+
+Users with the appropriate project permission can add other users or groups as watchers on an issue. This is useful for keeping stakeholders informed without requiring them to find and watch the issue themselves.
+
+<Steps>
+  <Step title="Open the issue">
+    Navigate to the issue detail page.
+  </Step>
+  <Step title="Open the Watchers section">
+    In the sidebar, find the **Watchers** section and click the **+** icon to add watchers.
+  </Step>
+  <Step title="Search for a user or group">
+    Type a name to search. Redmine uses autocomplete to suggest matching users and groups from the `assignable_watchers` scope — this includes active users and givable groups who are members of the project.
+  </Step>
+  <Step title="Select and save">
+    Click a user or group to add them as a watcher. They will begin receiving notifications immediately.
+  </Step>
+</Steps>
+
+<Info>
+  Only active users and givable groups can be added as watchers. A user is considered a valid watcher if they have permission to view the watchable item. Redmine validates this using the `valid_watcher?` method on the watchable object.
+</Info>
+
+## Removing watchers
+
+To remove a watcher from an issue, click the **×** next to their name in the Watchers section of the issue sidebar. You must have the `delete_issue_watchers` permission for the project to remove watchers added by others.
+
+<Note>
+  Watchers are automatically pruned from items they are no longer allowed to view. For example, if a user loses access to a project, their watcher records for items in that project are cleaned up by the `Watcher.prune` process.
+</Note>
+
+## Who can be a watcher
+
+Redmine uses the `Principal.assignable_watchers` scope to determine who can be added as a watcher. This includes:
+
+- **Active users** — any user whose account is active
+- **Givable groups** — groups that can be assigned roles on a project
+
+When searching for watchers from within a specific project, the list is restricted to members of that project. When searching globally (outside a project context), Redmine searches across all assignable principals.
+
+## Managing watched items from My Page
+
+You can view all the items you are watching from your personal overview.
+
+1. Click your username in the top-right corner and select **My account**, or navigate to **My Page**.
+2. Add the **Watched issues** block to your My Page to see a consolidated list of all issues you are currently watching.
+3. To stop watching an item, open it and click **Unwatch**, or remove yourself from the Watchers list.
+
+<Tip>
+  If you only want notifications for items you are explicitly watching, set your email notification preference to **Only for things I watch** (`only_my_watches`) in your account settings. See [Email notifications](/collaboration/notifications) for details.
+</Tip>
+
+## Watcher notifications
+
+When a watched item changes, Redmine adds watchers to the set of users to be notified. The exact behaviour depends on the item type:
+
+| Item type | When watchers are notified |
+|---|---|
+| Issue | On creation and on any update (status change, comment, reassignment, attachment, etc.) |
+| Wiki page | When wiki content is added (`wiki_content_added`) or updated (`wiki_content_updated`) |
+| News | When a comment is posted (`news_comment_added`) |
+| Forum message | When a reply is posted (`message_posted`) |
+
+Watchers receive notifications via the same email delivery pipeline as other notified users. The notification includes a link back to the changed item.

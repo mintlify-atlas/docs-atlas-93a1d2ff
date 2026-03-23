@@ -1,0 +1,99 @@
+---
+title: System requirements
+description: Ruby versions, supported databases, optional dependencies, and supported browsers for Redmine.
+---
+
+Review the requirements below before installing Redmine.
+
+## Ruby
+
+Redmine requires Ruby 3.2 or later:
+
+| Ruby version | Status     |
+|--------------|------------|
+| 3.2.x        | Supported  |
+| 3.3.x        | Supported  |
+| 3.4.x        | Supported  |
+| 4.0.x        | Supported  |
+
+Redmine is built on **Rails 8.1.2**. Ensure your Ruby version is compatible with this Rails release.
+
+## Database
+
+One of the following databases is required:
+
+<CardGroup cols={2}>
+  <Card title="MySQL" icon="database">
+    Tested with MySQL 8. Requires setting `transaction_isolation` to `READ-COMMITTED` in `config/database.yml`. Uses the `mysql2` or `trilogy` adapter gem.
+  </Card>
+  <Card title="PostgreSQL" icon="database">
+    Tested with PostgreSQL 14. Uses the `pg` adapter gem.
+  </Card>
+  <Card title="SQLite3" icon="database">
+    Tested with SQLite 3.11. Suitable for development and small deployments. Uses the `sqlite3` adapter gem.
+  </Card>
+  <Card title="SQL Server" icon="database">
+    Tested with SQL Server 2012. Uses the `tiny_tds` and `activerecord-sqlserver-adapter` gems.
+  </Card>
+</CardGroup>
+
+<Note>
+  The correct database adapter gem is installed automatically by Bundler based on the `adapter` value in `config/database.yml`.
+</Note>
+
+## Optional dependencies
+
+### SCM binaries
+
+To enable repository browsing, the relevant SCM command-line tools must be installed and available in `PATH`:
+
+| SCM         | Binary   | Default command |
+|-------------|----------|-----------------|
+| Subversion  | `svn`    | `svn`           |
+| Mercurial   | `hg`     | `hg`            |
+| Git         | `git`    | `git`           |
+| CVS         | `cvs`    | `cvs`           |
+| Bazaar      | `bzr`    | `bzr`           |
+
+See [Repositories](/admin/repositories) for how to configure custom binary paths.
+
+### ImageMagick
+
+Install ImageMagick to enable Gantt chart export to PNG images. Redmine uses the MiniMagick gem (`mini_magick ~> 5.2.0`) and calls the `convert` binary.
+
+Configure the path in `config/configuration.yml` if the binary is not in `PATH`:
+
+```yaml
+default:
+  imagemagick_convert_command: /usr/bin/convert
+```
+
+### Pandoc
+
+Install Pandoc to enable preview of Microsoft Office (`.docx`, `.xlsx`, `.pptx`) and LibreOffice Writer (`.odt`) documents. Version 3.8.3 or later is recommended. Older versions support only `.docx` and `.odt`.
+
+Configure the path in `config/configuration.yml`:
+
+```yaml
+default:
+  pandoc_command: /usr/local/bin/pandoc
+```
+
+### Ghostscript
+
+Install Ghostscript (`gs`) to enable thumbnail generation for PDF attachments:
+
+```yaml
+default:
+  gs_command: /usr/bin/gs
+```
+
+## Supported browsers
+
+Redmine supports the current release of:
+
+- Firefox
+- Safari
+- Chrome
+- Chromium
+- Microsoft Edge

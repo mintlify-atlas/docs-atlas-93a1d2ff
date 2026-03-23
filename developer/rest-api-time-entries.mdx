@@ -1,0 +1,263 @@
+---
+title: Time entries API
+description: Log, query, update, and delete time entries in Redmine via the REST API.
+---
+
+The Time Entries API lets you interact with Redmine's time tracking data. You can log time against projects or specific issues, and filter entries by user, project, or date range.
+
+<Info>
+  Requests must be authenticated. See [REST API authentication](/developer/rest-api-authentication) for details.
+</Info>
+
+## Endpoints
+
+| Method | Path | Description |
+|--------|------|-------------|
+| `GET` | `/time_entries.json` | List time entries. |
+| `GET` | `/time_entries/:id.json` | Get a single time entry. |
+| `POST` | `/time_entries.json` | Create a time entry. |
+| `PUT` | `/time_entries/:id.json` | Update a time entry. |
+| `DELETE` | `/time_entries/:id.json` | Delete a time entry. |
+
+You can also scope time entries to a project:
+
+| Method | Path | Description |
+|--------|------|-------------|
+| `GET` | `/projects/:project_id/time_entries.json` | List time entries for a project. |
+| `POST` | `/projects/:project_id/time_entries.json` | Create a time entry in a project. |
+
+---
+
+## List time entries
+
+`GET /time_entries.json`
+
+Returns a paginated list of time entries visible to the authenticated user.
+
+### Query parameters
+
+<ParamField query="project_id" type="string">
+  Filter by project numeric ID or identifier string.
+</ParamField>
+
+<ParamField query="user_id" type="number">
+  Filter by user ID. Use `me` for the authenticated user.
+</ParamField>
+
+<ParamField query="issue_id" type="number">
+  Filter by issue ID.
+</ParamField>
+
+<ParamField query="activity_id" type="number">
+  Filter by time entry activity ID.
+</ParamField>
+
+<ParamField query="from" type="string">
+  Return entries with `spent_on` on or after this date (`YYYY-MM-DD`).
+</ParamField>
+
+<ParamField query="to" type="string">
+  Return entries with `spent_on` on or before this date (`YYYY-MM-DD`).
+</ParamField>
+
+<ParamField query="offset" type="number" default="0">
+  Number of records to skip.
+</ParamField>
+
+<ParamField query="limit" type="number" default="25">
+  Number of records per page (max 100).
+</ParamField>
+
+### Example
+
+```bash
+# All time entries for a project in March 2024
+curl -H "X-Redmine-API-Key: YOUR_API_KEY" \
+  "https://redmine.example.com/time_entries.json?project_id=myproject&from=2024-03-01&to=2024-03-31"
+```
+
+### Response
+
+```json
+{
+  "time_entries": [
+    {
+      "id": 101,
+      "project": { "id": 1, "name": "My Project" },
+      "issue": { "id": 42 },
+      "user": { "id": 3, "name": "Jane Smith" },
+      "activity": { "id": 9, "name": "Development" },
+      "hours": 3.5,
+      "comments": "Implemented login feature",
+      "spent_on": "2024-03-05",
+      "created_on": "2024-03-05T17:00:00Z",
+      "updated_on": "2024-03-05T17:00:00Z"
+    }
+  ],
+  "total_count": 1,
+  "offset": 0,
+  "limit": 25
+}
+```
+
+---
+
+## Get time entry
+
+`GET /time_entries/:id.json`
+
+Returns a single time entry by ID.
+
+### Path parameters
+
+<ParamField path="id" type="number" required>
+  The numeric ID of the time entry.
+</ParamField>
+
+### Example
+
+```bash
+curl -H "X-Redmine-API-Key: YOUR_API_KEY" \
+  https://redmine.example.com/time_entries/101.json
+```
+
+### Response fields
+
+<ResponseField name="time_entry" type="object" required>
+  <Expandable title="time_entry properties">
+    <ResponseField name="id" type="number">Unique time entry ID.</ResponseField>
+    <ResponseField name="project" type="object">Project reference (`id`, `name`).</ResponseField>
+    <ResponseField name="issue" type="object">Issue reference (`id`), if the entry is linked to an issue.</ResponseField>
+    <ResponseField name="user" type="object">User reference (`id`, `name`) — who logged the time.</ResponseField>
+    <ResponseField name="activity" type="object">Activity reference (`id`, `name`).</ResponseField>
+    <ResponseField name="hours" type="number">Number of hours logged.</ResponseField>
+    <ResponseField name="comments" type="string">Optional description of the work done (max 1024 characters).</ResponseField>
+    <ResponseField name="spent_on" type="string">Date the time was spent (`YYYY-MM-DD`).</ResponseField>
+    <ResponseField name="custom_fields" type="array">Custom field values.</ResponseField>
+    <ResponseField name="created_on" type="string">ISO 8601 creation timestamp.</ResponseField>
+    <ResponseField name="updated_on" type="string">ISO 8601 last update timestamp.</ResponseField>
+  </Expandable>
+</ResponseField>
+
+---
+
+## Create time entry
+
+`POST /time_entries.json`
+
+Logs time against a project or issue. The authenticated user must have the **Log time** permission in the target project.
+
+### Request body
+
+Wrap all fields inside a `time_entry` object.
+
+<ParamField body="time_entry.project_id" type="string">
+  Project numeric ID or identifier. Required if `issue_id` is not provided.
+</ParamField>
+
+<ParamField body="time_entry.issue_id" type="number">
+  Issue ID to log time against. The project is inferred from the issue if `project_id` is omitted.
+</ParamField>
+
+<ParamField body="time_entry.spent_on" type="string">
+  Date the time was spent (`YYYY-MM-DD`). Defaults to today.
+</ParamField>
+
+<ParamField body="time_entry.hours" type="number" required>
+  Number of hours logged. Must be greater than 0.
+</ParamField>
+
+<ParamField body="time_entry.activity_id" type="number" required>
+  ID of the time entry activity (e.g., Design, Development, Testing).
+</ParamField>
+
+<ParamField body="time_entry.comments" type="string">
+  Description of the work done. Maximum 1024 characters.
+</ParamField>
+
+<ParamField body="time_entry.user_id" type="number">
+  User ID to log time on behalf of. Requires the **Log time for other users** permission.
+</ParamField>
+
+<ParamField body="time_entry.custom_fields" type="object[]">
+  Array of custom field values: `[{"id": 1, "value": "value"}]`.
+</ParamField>
+
+### Example
+
+```bash
+curl -X POST \
+  -H "X-Redmine-API-Key: YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "time_entry": {
+      "issue_id": 42,
+      "spent_on": "2024-03-05",
+      "hours": 3.5,
+      "activity_id": 9,
+      "comments": "Implemented login feature"
+    }
+  }' \
+  https://redmine.example.com/time_entries.json
+```
+
+A successful response returns `201 Created` with the new time entry in the body.
+
+<Note>
+  If the Redmine setting **Issue required when logging time** is enabled, `issue_id` becomes required.
+</Note>
+
+---
+
+## Update time entry
+
+`PUT /time_entries/:id.json`
+
+Updates an existing time entry. The authenticated user must have the **Edit time entries** permission, or own the entry and have **Edit own time entries**.
+
+### Path parameters
+
+<ParamField path="id" type="number" required>
+  The numeric ID of the time entry to update.
+</ParamField>
+
+### Example
+
+```bash
+curl -X PUT \
+  -H "X-Redmine-API-Key: YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "time_entry": {
+      "hours": 4.0,
+      "comments": "Implemented login feature and unit tests"
+    }
+  }' \
+  https://redmine.example.com/time_entries/101.json
+```
+
+A successful response returns `200 OK`.
+
+---
+
+## Delete time entry
+
+`DELETE /time_entries/:id.json`
+
+Deletes a time entry. The authenticated user must have the **Edit time entries** permission or own the entry.
+
+### Path parameters
+
+<ParamField path="id" type="number" required>
+  The numeric ID of the time entry to delete.
+</ParamField>
+
+### Example
+
+```bash
+curl -X DELETE \
+  -H "X-Redmine-API-Key: YOUR_API_KEY" \
+  https://redmine.example.com/time_entries/101.json
+```
+
+A successful response returns `200 OK`.

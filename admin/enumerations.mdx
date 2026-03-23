@@ -1,0 +1,111 @@
+---
+title: "Enumerations"
+description: "Manage the predefined value lists used across Redmine, including issue priorities, time entry activities, and document categories."
+---
+
+Enumerations are ordered lists of named values used as options in various Redmine fields. They are managed globally from **Administration → Enumerations** and can optionally be overridden at the project level.
+
+## Enumeration types
+
+Redmine includes three built-in enumeration types:
+
+<CardGroup cols={3}>
+  <Card title="Issue priorities" icon="arrow-up">
+    Values available in the **Priority** field on issues. Examples: Low, Normal, High, Urgent, Immediate.
+  </Card>
+  <Card title="Time entry activities" icon="clock">
+    Values available in the **Activity** field when logging time. Examples: Design, Development, Testing, Documentation.
+  </Card>
+  <Card title="Document categories" icon="folder">
+    Values available in the **Category** field when uploading a document to a project.
+  </Card>
+</CardGroup>
+
+Plugins can add additional enumeration types by subclassing `Enumeration`.
+
+## Enumeration fields
+
+| Field | Description |
+|---|---|
+| **Name** | Display name. Unique within the same type and project scope. Maximum 30 characters. |
+| **Default** | When checked, this value is pre-selected in the corresponding field. Only one value per type can be the default. Setting a new default clears the previous one automatically. |
+| **Active** | When unchecked, the value is hidden from selection menus but existing records that reference it are not affected. |
+| **Position** | Display order. Drag to reorder values. |
+
+## Issue priorities in detail
+
+Issue priorities have additional computed behavior based on their position relative to the default priority:
+
+| Position name | Meaning |
+|---|---|
+| `lowest` | The priority at the lowest position. |
+| `low2`, `low3`, … | Priorities below the default, numbered from lowest upward. |
+| `default` | The priority marked as default (or the middle value if none is marked). |
+| `high2`, `high3`, … | Priorities above the default. |
+| `highest` | The priority at the highest position. |
+
+These `position_name` values are used by CSS classes (`priority-highest`, `priority-low2`, etc.) to apply visual styling to issues in lists and boards.
+
+`IssuePriority` automatically recomputes position names whenever a priority's position, active status, or default flag changes.
+
+## Creating an enumeration value
+
+<Steps>
+  <Step title="Open Enumerations">
+    Go to **Administration → Enumerations** and find the section for the type you want to add a value to (Issue priorities, Time entry activities, or Document categories).
+  </Step>
+  <Step title="Click New value">
+    Click the **New value** link in the appropriate section.
+  </Step>
+  <Step title="Enter a name">
+    Enter the display name. For issue priorities, choose names that clearly convey urgency (for example, "Low", "Normal", "High").
+  </Step>
+  <Step title="Set as default (optional)">
+    Check **Default** if this value should be pre-selected. Only one value per type can be the default.
+  </Step>
+  <Step title="Save">
+    Click **Create**. The value is added to the end of the list.
+  </Step>
+</Steps>
+
+## Setting a default value
+
+Only one value per enumeration type can be the default. When you check **Default** on a value and save, Redmine automatically clears the default flag on any other value of the same type:
+
+```ruby
+# From enumeration.rb check_default callback
+if is_default? && is_default_changed?
+  Enumeration.where({:type => type}).update_all({:is_default => false})
+end
+```
+
+## Deactivating vs deleting a value
+
+<Tabs>
+  <Tab title="Deactivate">
+    Uncheck **Active** on the value. It disappears from selection menus but existing records (issues, time entries, documents) that reference it are unaffected. You can reactivate it later.
+  </Tab>
+  <Tab title="Delete">
+    Click **Delete**. Redmine prevents deletion if any records reference the value (`in_use?` check). You will be prompted to reassign existing records to a different value before deletion proceeds.
+
+    <Warning>
+      Deletion is permanent. Always prefer deactivation when you are unsure whether the value is still needed.
+    </Warning>
+  </Tab>
+</Tabs>
+
+## Project-level overrides
+
+Projects can override global enumeration values with project-specific variants. A project override (`parent_id` is set to the global value's `id`) inherits the same position as the parent but can have a different active state or custom field values.
+
+This allows, for example, a project to hide the "Immediate" priority or define a custom activity that is only available in that project.
+
+<Note>
+  Project-level overrides are created from **Project settings → Activities** (for time entry activities) or similar per-project enumeration management pages, not from the global Administration panel.
+</Note>
+
+## Custom fields on enumerations
+
+Enumerations support custom fields. You can add custom fields to **Issue priorities**, **Time entry activities**, and **Document categories** under **Administration → Custom fields** by selecting the corresponding entity type.
+
+For example, you could add a "Color code" custom field to issue priorities to drive custom CSS styling in a plugin.

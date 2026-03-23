@@ -1,0 +1,124 @@
+---
+title: "Custom fields"
+description: "Add extra data fields to issues, projects, users, groups, time entries, and other Redmine entities."
+---
+
+Custom fields extend Redmine's built-in data model. They appear alongside standard fields on forms and are searchable, filterable, and exportable.
+
+## Supported entities
+
+Custom fields can be added to the following entities:
+
+<CardGroup cols={3}>
+  <Card title="Issues" icon="circle-dot">
+    The most common use case. Fields can be scoped to specific trackers and projects.
+  </Card>
+  <Card title="Projects" icon="folder">
+    Extra metadata about a project, visible on the project overview page.
+  </Card>
+  <Card title="Users" icon="user">
+    Additional profile information for user accounts.
+  </Card>
+  <Card title="Groups" icon="users">
+    Extra attributes on groups.
+  </Card>
+  <Card title="Time entries" icon="clock">
+    Extra data attached to time log records.
+  </Card>
+  <Card title="Versions" icon="tag">
+    Extra metadata on project versions (milestones).
+  </Card>
+  <Card title="Documents" icon="file-text">
+    Extra metadata on documents uploaded to projects.
+  </Card>
+  <Card title="Issue priorities" icon="arrow-up">
+    Extra attributes on priority enumeration values.
+  </Card>
+  <Card title="Time entry activities" icon="activity">
+    Extra attributes on time entry activity enumeration values.
+  </Card>
+</CardGroup>
+
+## Field formats
+
+Each custom field has a **Format** that determines the type of data it stores and how it is displayed.
+
+| Format | Internal name | Description |
+|---|---|---|
+| Text (single line) | `string` | A single-line text input. Supports min/max length, regexp validation, and optional URL pattern. Searchable. |
+| Long text | `text` | A multi-line textarea. Supports full text formatting if enabled. Searchable. |
+| Integer | `int` | A whole number. Supports min/max length validation and can be summed in issue lists. |
+| Float | `float` | A decimal number. Supports totalling in issue lists. |
+| Date | `date` | A date picker. Stored as `YYYY-MM-DD`. Supports date filters. |
+| Boolean | `bool` | A yes/no field. Rendered as a checkbox, radio button, or select list. |
+| List | `list` | A dropdown list of predefined values you define. Supports multiple selection and is searchable. |
+| Key/value list | `enumeration` | A list backed by a `CustomFieldEnumeration` record, similar to `list` but with additional metadata. |
+| User | `user` | A dropdown that shows project members. Can be filtered by role. Supports multiple selection. |
+| Version | `version` | A dropdown that shows project versions. Can be filtered by version status. Supports multiple selection. |
+| Link | `link` | A URL field. Renders as a clickable link. Supports URL pattern templates. |
+| Attachment | `attachment` | A file upload field. Files are attached to the record. Not filterable and not bulk-editable. |
+
+## Common field options
+
+All custom fields share these configuration options:
+
+| Option | Field | Description |
+|---|---|---|
+| **Required** | `is_required` | Users must fill in the field before saving the record. |
+| **For all projects** | `is_for_all` | Issue custom fields: the field appears in all projects. When unchecked, you choose which projects include the field. |
+| **Used as filter** | `is_filter` | The field appears as a filter option in the issue list and query builder. |
+| **Searchable** | `searchable` | The field's values are included in Redmine's full-text search. Supported by `string`, `text`, and `list` formats. |
+| **Multiple values** | `multiple` | Allows the user to select or enter more than one value. Supported by `list`, `user`, `version`, and `enumeration` formats. |
+| **Default value** | `default_value` | Pre-fills the field when a new record is created. |
+| **Description** | `description` | Explanatory text displayed below the field on the form. |
+| **Visible** | `visible` | When unchecked, the field is only visible to users whose role is listed in the **Roles** section. |
+| **Editable** | `editable` | Controls whether the field can be edited by users (as opposed to being read-only). |
+| **Minimum length** | `min_length` | For text-based formats: the minimum number of characters required. |
+| **Maximum length** | `max_length` | For text-based formats: the maximum number of characters allowed. |
+| **Regular expression** | `regexp` | For text-based formats: validates the value against a regular expression. Maximum 255 characters. |
+| **URL pattern** | `url_pattern` | Renders the field value as a link. Use `%value%`, `%id%`, `%project_id%`, and `%project_identifier%` as substitution tokens. |
+
+## Issue custom fields: tracker and project scoping
+
+Issue custom fields have two additional scoping options:
+
+<AccordionGroup>
+  <Accordion title="For all projects (is_for_all)">
+    When enabled, the field appears on issues in every project. When disabled, you select specific projects from a list on the custom field's edit page (`project_ids`).
+  </Accordion>
+  <Accordion title="Trackers (tracker_ids)">
+    Select which trackers display the field. For example, a "Steps to reproduce" field might only apply to the Bug tracker. If no trackers are selected, the field does not appear on any issue form.
+  </Accordion>
+</AccordionGroup>
+
+<Note>
+  Issue custom fields that are not visible to all roles must have at least one role listed in the **Roles** section. This is enforced by a validation in `IssueCustomField`.
+</Note>
+
+## Creating a custom field
+
+<Steps>
+  <Step title="Open the Custom fields list">
+    Go to **Administration → Custom fields** and click **New custom field**. Choose the entity type (Issues, Projects, Users, etc.).
+  </Step>
+  <Step title="Choose a format">
+    Select the field format from the **Format** dropdown. The available options depend on the entity type.
+  </Step>
+  <Step title="Enter a name">
+    Names must be unique within the same entity type. Maximum 30 characters.
+  </Step>
+  <Step title="Configure options">
+    Fill in the relevant options — required, default value, validators, visibility, and (for issues) tracker and project scope.
+  </Step>
+  <Step title="Save">
+    Click **Create**. The field immediately appears on forms for the selected entity type.
+  </Step>
+</Steps>
+
+## Visibility and role-based access
+
+By default (`visible = true`), a custom field is visible to all users who can view the record. When you uncheck **Visible**, you must select which roles can see the field. Redmine uses a join table (`custom_fields_roles`) to store this mapping.
+
+<Tip>
+  Use role-based visibility to show sensitive fields — such as internal cost estimates or confidential notes — only to managers while keeping the rest of the issue form visible to developers and reporters.
+</Tip>

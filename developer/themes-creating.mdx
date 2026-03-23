@@ -1,0 +1,212 @@
+---
+title: 'Creating a custom theme'
+description: 'Create a Redmine theme by adding a directory under themes/, overriding application.css, and optionally adding images, fonts, and a custom JavaScript file.'
+---
+
+A Redmine theme is a directory inside `<redmine_root>/themes/` that contains at minimum a `stylesheets/application.css` file. Redmine loads this stylesheet instead of the default one when the theme is selected.
+
+## Minimum required structure
+
+```
+themes/
+└── my_theme/
+    └── stylesheets/
+        └── application.css      # Required — overrides the default stylesheet
+```
+
+A full theme may also include:
+
+```
+themes/
+└── my_theme/
+    ├── stylesheets/
+    │   └── application.css      # Required
+    ├── javascripts/
+    │   └── theme.js             # Loaded automatically if present
+    ├── images/                  # Theme-specific images
+    │   └── logo.png
+    └── favicon/
+        └── favicon.png          # Replaces the default favicon
+```
+
+<Note>
+  The directory name becomes the theme's `id`. Redmine derives the display name by calling `.humanize` on it, so `my_theme` becomes **My theme**.
+</Note>
+
+## Step-by-step: create a theme
+
+<Steps>
+  <Step title="Create the theme directory">
+    ```bash
+    mkdir -p themes/my_theme/stylesheets
+    ```
+  </Step>
+
+  <Step title="Create application.css">
+    The simplest approach is to import the default Redmine stylesheet and then add your overrides on top. Because Redmine uses Propshaft (not Sprockets), you cannot use Sprockets-style `//= require` directives. Write plain CSS instead.
+
+    ```css
+    /* themes/my_theme/stylesheets/application.css */
+
+    /*
+     * Start by importing Redmine's default stylesheet so you inherit all
+     * base styles, then add your overrides below.
+     *
+     * Note: the exact path depends on your Redmine version and asset pipeline.
+     * Inspect the default <link> tag in the rendered HTML to find the URL.
+     */
+    @import url("/assets/application.css");
+
+    /* --- Your overrides --- */
+
+    /* Change the top bar color */
+    #header {
+      background-color: #2c3e50;
+    }
+
+    /* Change link colors */
+    a {
+      color: #2980b9;
+    }
+
+    a:hover {
+      color: #1a5276;
+    }
+
+    /* Change the sidebar background */
+    #sidebar {
+      background-color: #f4f6f7;
+      border-right: 1px solid #d5d8dc;
+    }
+    ```
+  </Step>
+
+  <Step title="Restart Redmine (production) or rescan (development)">
+    In production:
+
+    ```bash
+    bundle exec rails restart
+    ```
+
+    In development, you can rescan from the Rails console:
+
+    ```ruby
+    Redmine::Themes.rescan
+    ```
+  </Step>
+
+  <Step title="Activate the theme">
+    1. Go to **Administration > Settings > Display**.
+    2. Select **My theme** from the **Theme** dropdown.
+    3. Click **Save**.
+  </Step>
+</Steps>
+
+## Overriding specific styles
+
+Use your browser's developer tools to inspect element classes and IDs. The most commonly overridden selectors are:
+
+| Selector | What it controls |
+|----------|------------------|
+| `#header` | Top navigation bar |
+| `#main-menu ul` | Primary navigation links |
+| `#sidebar` | Right or left sidebar |
+| `#content` | Main content area |
+| `#footer` | Page footer |
+| `.issue.status-*` | Issue status badges |
+| `.priority-*` | Issue priority indicators |
+| `table.list` | Data tables |
+| `.flash.notice`, `.flash.error` | Flash notification banners |
+
+## Adding a custom JavaScript file
+
+If your theme needs JavaScript (for example, to add a dark-mode toggle), create `javascripts/theme.js` inside your theme directory. Redmine detects the file and includes it automatically on every page:
+
+```ruby
+# lib/redmine/themes.rb
+def heads_for_theme
+  if current_theme && current_theme.javascripts.include?('theme')
+    javascript_include_tag current_theme.javascript_path('theme')
+  end
+end
+```
+
+```javascript
+// themes/my_theme/javascripts/theme.js
+document.addEventListener('DOMContentLoaded', function () {
+  // Example: add a class to the body for conditional CSS
+  document.body.classList.add('my-theme-active');
+});
+```
+
+## Replacing images
+
+Place image files in `themes/my_theme/images/`. To reference them in your CSS:
+
+```css
+/* The asset_prefix for a theme is themes/<dir>/ */
+#header .logo {
+  background-image: url("../images/logo.png");
+}
+```
+
+## Custom favicon
+
+Place a favicon file in `themes/my_theme/favicon/`. Redmine picks up the first file found in that directory:
+
+```ruby
+# lib/redmine/themes.rb
+def favicon
+  favicons.first
+end
+```
+
+```
+themes/my_theme/
+└── favicon/
+    └── favicon.png
+```
+
+The favicon is served at the path `themes/my_theme/favicon/favicon.png`.
+
+## Theme identification
+
+Redmine uses the directory name as the theme's unique identifier. The `Theme` class provides:
+
+```ruby
+# lib/redmine/themes.rb
+class Theme
+  attr_reader :path, :name, :dir
+
+  def initialize(path)
+    @path = path
+    @dir  = File.basename(path)
+    @name = @dir.humanize   # "my_theme" => "My theme"
+  end
+
+  # Directory name used as the theme id
+  def id; dir end
+end
+```
+
+Choose a directory name that is unique and descriptive. Avoid spaces and special characters — use underscores instead.
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="My theme does not appear in the dropdown">
+    Verify that `themes/my_theme/stylesheets/application.css` exists. Redmine silently ignores directories that do not contain this file. If you added the theme while Redmine was running in production, restart the server.
+  </Accordion>
+
+  <Accordion title="Styles are applied but images are broken">
+    Theme images are served from `themes/<dir>/images/`. Check that your CSS `url()` paths are relative to the stylesheet file, or use the absolute path `/themes/my_theme/images/<filename>`.
+  </Accordion>
+
+  <Accordion title="Changes to application.css are not reflected">
+    In production mode, assets may be cached. Run `bundle exec rake assets:precompile` or perform a hard refresh in the browser. In development mode, the asset pipeline serves files directly so changes should appear immediately.
+  </Accordion>
+
+  <Accordion title="The favicon is not updating">
+    Browsers cache favicons aggressively. After updating the file, open a new browser tab or clear the browser cache.
+  </Accordion>
+</AccordionGroup>

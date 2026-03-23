@@ -1,0 +1,184 @@
+---
+title: "Wiki"
+description: "Create and maintain collaborative wiki pages per project, with version history, page hierarchies, and cross-page linking."
+---
+
+Each Redmine project has its own wiki — a set of collaboratively edited pages that support rich text formatting, file attachments, and a full revision history.
+
+<CardGroup cols={3}>
+  <Card title="Create pages" icon="file-plus">
+    Write and edit pages with Textile or Markdown formatting.
+  </Card>
+  <Card title="Page history" icon="clock-rotate-left">
+    View, compare, and restore previous versions of any page.
+  </Card>
+  <Card title="Link pages" icon="link">
+    Create an interconnected knowledge base with wiki links.
+  </Card>
+</CardGroup>
+
+## Enabling the wiki module
+
+1. Go to **Project → Settings → Modules**.
+2. Check **Wiki**.
+3. Click **Save**.
+
+A **Wiki** link appears in the project sidebar. The first time you visit it, you can create the start page.
+
+## Creating and editing pages
+
+<Steps>
+  <Step title="Navigate to the wiki">
+    Click **Wiki** in the project sidebar to open the start page.
+  </Step>
+  <Step title="Create a new page">
+    Click **New page** and enter the page title. Titles are automatically capitalised and spaces are replaced with underscores internally. Only letters, digits, hyphens, and underscores are allowed — commas, dots, slashes, question marks, semicolons, and pipes are removed.
+  </Step>
+  <Step title="Write content">
+    Enter your content in the text area. Redmine supports Textile and Markdown depending on your instance configuration.
+  </Step>
+  <Step title="Set the parent page (optional)">
+    Enter a **Parent page** to nest this page under another in the hierarchy.
+  </Step>
+  <Step title="Add attachments (optional)">
+    Attach files to the page using the **Files** section at the bottom of the edit form.
+  </Step>
+  <Step title="Save">
+    Click **Save**. The page is created and a new version is recorded in the history.
+  </Step>
+</Steps>
+
+<Note>
+  The wiki start page is configurable. Administrators or users with the `manage_wiki` permission can change which page acts as the start page.
+</Note>
+
+## Text formatting
+
+<Tabs>
+  <Tab title="Textile">
+    Redmine's default formatter. Key syntax:
+
+    ```textile
+    h1. Heading 1
+    h2. Heading 2
+
+    **bold**, _italic_, +underline+, -strikethrough-
+
+    * Unordered list item
+    # Ordered list item
+
+    |_. Header 1|_. Header 2|
+    | Cell 1    | Cell 2    |
+
+    "Link text":http://example.com
+
+    [[Another Wiki Page]]
+    [[Another Wiki Page|Link label]]
+
+    {{toc}} — inserts a table of contents
+
+    <pre><code class="ruby">
+    puts "Hello, Redmine!"
+    </code></pre>
+    ```
+  </Tab>
+  <Tab title="Markdown">
+    Available when your Redmine instance is configured to use Markdown:
+
+    ```markdown
+    # Heading 1
+    ## Heading 2
+
+    **bold**, *italic*, ~~strikethrough~~
+
+    - Unordered list item
+    1. Ordered list item
+
+    | Header 1 | Header 2 |
+    |----------|----------|
+    | Cell 1   | Cell 2   |
+
+    [Link text](http://example.com)
+
+    [[Another Wiki Page]]
+    [[Another Wiki Page|Link label]]
+
+    {{toc}} — inserts a table of contents
+
+    ~~~ruby
+    puts "Hello, Redmine!"
+    ~~~
+    ```
+  </Tab>
+</Tabs>
+
+## Linking between pages
+
+Use double-bracket syntax to link to other wiki pages in the same project:
+
+```
+[[Page Title]]
+[[Page Title|Custom link text]]
+```
+
+To link to a page in a different project's wiki, prefix with the project identifier:
+
+```
+[[project-identifier:Page Title]]
+[[project-identifier:Page Title|Custom link text]]
+```
+
+When a page is renamed, Redmine automatically creates a redirect from the old title to the new one, so existing links continue to work.
+
+## Table of contents
+
+Insert `{{toc}}` anywhere on a page to generate a linked table of contents based on the headings on that page. The TOC is rendered at the location of the macro.
+
+## Page hierarchy
+
+Wiki pages can be organised into a tree by setting a **Parent page**. The wiki index view groups pages by their parent and shows them indented. Moving a page to a different parent also moves its children.
+
+<Warning>
+  Moving a page to a different project's wiki is supported only if you have the `rename_wiki_pages` permission in both the source and destination projects.
+</Warning>
+
+## Page history and diffs
+
+Every save creates a new version of the page. To view the history:
+
+1. Open the wiki page.
+2. Click **History** in the top-right menu.
+3. The history list shows each version with its author, date, and comment.
+
+To compare two versions:
+
+1. Select the two versions you want to compare using the checkboxes.
+2. Click **Diff** to see a side-by-side or inline diff of the changes.
+
+To restore a previous version:
+
+1. Open the desired version from the history.
+2. Click **Edit** and save without changes, or copy the content and paste it into the current version.
+
+## Sidebar
+
+A page named **Sidebar** (case-insensitive) is automatically rendered as the wiki's sidebar navigation. Edit this page to add links to frequently visited wiki pages.
+
+<Tip>
+  The Sidebar page is protected by default. Only users with the `protect_wiki_pages` permission can edit it.
+</Tip>
+
+## Watching wiki pages
+
+Click **Watch** on any wiki page to receive email notifications whenever the page is edited. You can also watch the entire wiki by clicking **Watch** on the wiki index page.
+
+## Permissions
+
+| Action | Permission required |
+|---|---|
+| View wiki pages | `view_wiki_pages` |
+| Edit wiki pages | `edit_wiki_pages` |
+| Delete wiki pages | `delete_wiki_pages` |
+| Rename wiki pages | `rename_wiki_pages` |
+| Protect wiki pages | `protect_wiki_pages` |
+| Manage wiki | `manage_wiki` |

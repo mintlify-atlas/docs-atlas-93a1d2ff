@@ -1,0 +1,179 @@
+---
+title: "Issue tracking"
+description: "Create, manage, and track bugs, features, and tasks using Redmine's issue tracker."
+---
+
+Issues are the core unit of work in Redmine. Every bug report, feature request, or task lives as an issue attached to a project. Issues have a structured set of fields, support attachments and comments, and maintain a full history of every change.
+
+<CardGroup cols={3}>
+  <Card title="Create issues" icon="circle-plus">
+    Open new issues with tracker, priority, and assignee.
+  </Card>
+  <Card title="Track progress" icon="chart-bar">
+    Monitor status, done ratio, and estimated vs. spent hours.
+  </Card>
+  <Card title="Relate issues" icon="link">
+    Link duplicates, blockers, predecessors, and subtasks.
+  </Card>
+</CardGroup>
+
+## Creating an issue
+
+<Steps>
+  <Step title="Open the new issue form">
+    Navigate to a project and click **New issue** in the sidebar, or use the **+** icon in the top navigation bar.
+  </Step>
+  <Step title="Select a tracker">
+    Choose the **Tracker** (for example, Bug, Feature, or Support). Trackers control which fields are required and which workflow applies.
+  </Step>
+  <Step title="Fill in the required fields">
+    At minimum, provide a **Subject**. Fill in any other fields relevant to your workflow.
+  </Step>
+  <Step title="Set optional fields">
+    Choose the **Assignee**, **Due date**, **Estimated hours**, **Category**, and **Target version** as needed.
+  </Step>
+  <Step title="Submit">
+    Click **Create** to save the issue. Watchers and assignees receive an email notification.
+  </Step>
+</Steps>
+
+## Issue fields
+
+<AccordionGroup>
+  <Accordion title="Subject">
+    A short summary of the issue (maximum 255 characters). This is the only required text field.
+  </Accordion>
+  <Accordion title="Description">
+    A detailed explanation of the issue. Supports Redmine's text formatting (Textile or Markdown depending on your configuration).
+  </Accordion>
+  <Accordion title="Tracker">
+    Classifies the issue type — for example, Bug, Feature, or Task. Administrators configure available trackers and their default statuses.
+  </Accordion>
+  <Accordion title="Status">
+    The current state of the issue. Available statuses and allowed transitions depend on the tracker's workflow. A status marked `is_closed` closes the issue and sets `closed_on`.
+  </Accordion>
+  <Accordion title="Priority">
+    Indicates urgency. Default priorities are Low, Normal, High, Urgent, and Immediate. Administrators can add or rename priorities.
+  </Accordion>
+  <Accordion title="Assignee">
+    The project member or group responsible for resolving the issue. If no assignee is set, the project's default assignee is used.
+  </Accordion>
+  <Accordion title="Category">
+    An optional label for grouping issues within a project (for example, UI, API, or Backend). Administrators define categories per project.
+  </Accordion>
+  <Accordion title="Target version">
+    The version in which the issue is planned to be fixed. Used to organise roadmap and changelog views.
+  </Accordion>
+  <Accordion title="Start date and due date">
+    Optional scheduling dates. The Gantt chart and calendar use these dates to render the issue timeline.
+  </Accordion>
+  <Accordion title="Estimated hours">
+    Expected effort in hours. Must be a non-negative number. Compared against logged time to show progress.
+  </Accordion>
+  <Accordion title="Done ratio">
+    Percentage of work completed (0–100). Can be set manually or derived automatically from the issue status.
+  </Accordion>
+  <Accordion title="Private">
+    When checked, the issue is visible only to its author, assignee, and users with a role that can view private issues.
+  </Accordion>
+</AccordionGroup>
+
+## Issue statuses and workflows
+
+Each issue has a **Status** that reflects its current state in the development lifecycle. The transitions between statuses are controlled by **workflows** configured by administrators per tracker and role.
+
+<Info>
+  Whether a status is considered "closed" is determined by its `is_closed` flag. Closed issues have a `closed_on` timestamp set automatically.
+</Info>
+
+Statuses can also carry a **Default done ratio** so that moving an issue to a given status automatically sets the completion percentage.
+
+## Issue relations
+
+Use the **Relations** section on an issue to express dependencies and links between issues.
+
+| Relation type | Meaning |
+|---|---|
+| **Relates to** | General association between two issues |
+| **Duplicates** | This issue is a duplicate of another |
+| **Duplicated by** | Another issue duplicates this one |
+| **Blocks** | This issue must be resolved before another can proceed |
+| **Blocked by** | This issue cannot proceed until another is resolved |
+| **Precedes** | This issue must finish before another starts (with optional delay in days) |
+| **Follows** | This issue starts after another finishes |
+| **Copied to** | This issue was copied to another |
+| **Copied from** | This issue was copied from another |
+
+<Note>
+  Cross-project relations require the **Allow cross-project issue relations** setting to be enabled by an administrator.
+</Note>
+
+When a **Precedes** relation is saved, Redmine can automatically reschedule the successor issue's start date based on the predecessor's due date plus an optional delay.
+
+## Subtasks
+
+Any issue can have child issues (subtasks). To add a subtask, open the issue and click **Add** in the **Subtasks** section, or set the **Parent task** field when creating a new issue.
+
+- Parent issues aggregate the estimated and spent hours of all descendants.
+- The done ratio of a parent can be derived from the average done ratio of its children.
+- Subtasks belong to the same nested set as their parent, which prevents circular dependencies.
+
+<Warning>
+  You cannot link an issue to one of its own ancestors or descendants using an issue relation — this would create a circular dependency.
+</Warning>
+
+## Attachments
+
+Files can be attached to an issue at creation time or when adding a note. Common uses include screenshots, log files, and design documents. Attachments are associated with the issue's journal entry when added as part of an update.
+
+## Custom fields
+
+Administrators can define custom fields that appear on the issue form. Custom fields can be text, integers, dates, lists, booleans, or user references. They are scoped per tracker and project.
+
+## Filtering and listing issues
+
+<Tabs>
+  <Tab title="Basic filtering">
+    From the **Issues** list, use the filter bar at the top to narrow results:
+
+    1. Click **Add filter** to choose a field (status, assignee, tracker, priority, etc.).
+    2. Set the operator and value for each filter.
+    3. Click **Apply** to refresh the list.
+
+    Common preset filters include **Open issues**, **My issues**, and **Reported by me**.
+  </Tab>
+  <Tab title="Saved queries">
+    After configuring your filters:
+
+    1. Click **Save** next to the filter bar.
+    2. Give the query a name.
+    3. Choose whether to make it **Public** (visible to all project members).
+
+    Saved queries appear in the sidebar for quick access.
+  </Tab>
+  <Tab title="Exporting issues">
+    The issue list can be exported in several formats:
+
+    - **CSV** — for spreadsheet processing
+    - **PDF** — for printing or sharing
+    - **Atom** — for feed readers
+
+    Exports respect the active filters and column configuration.
+  </Tab>
+</Tabs>
+
+## Issue history and journal
+
+Every change to an issue is recorded in its **History** section. The journal shows:
+
+- Field changes (old value → new value) for attributes like status, assignee, and priority
+- Notes added by users
+- Attachments added or removed
+- Time entries logged
+- Related changesets from version control
+
+Notes can be marked **Private**, making them visible only to members with the appropriate role.
+
+<Tip>
+  You can watch an issue to receive email notifications for all future changes without being the assignee. Click **Watch** on the issue detail page.
+</Tip>

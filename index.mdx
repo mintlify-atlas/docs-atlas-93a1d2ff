@@ -1,97 +1,82 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
+title: "Redmine Documentation"
+description: "Flexible, open-source project management for teams of all sizes."
 ---
 
-## Setting up
-
-Get your documentation site up and running in minutes.
-
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
-
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+<CardGroup cols={2}>
+  <Card title="Quick Start" icon="rocket" href="/getting-started/quickstart">
+    Get Redmine running in minutes with step-by-step installation instructions.
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  <Card title="Core Concepts" icon="book" href="/getting-started/concepts">
+    Understand projects, issues, roles, and the Redmine data model.
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  <Card title="Administration" icon="gear" href="/admin/installation">
+    Install, configure, and maintain your Redmine instance.
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  <Card title="Developer Guide" icon="code" href="/developer/plugin-overview">
+    Extend Redmine with plugins, themes, and the REST API.
   </Card>
-</Columns>
+</CardGroup>
 
-## Create beautiful pages
+## What is Redmine?
 
-Everything you need to create world-class documentation.
+Redmine is a flexible, open-source project management web application built with Ruby on Rails. It provides everything teams need to plan, track, and collaborate on software projects and beyond.
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
+<CardGroup cols={3}>
+  <Card title="Issue Tracking" icon="circle-check" href="/features/issues">
+    Track bugs, features, and tasks with custom fields, workflows, and statuses.
   </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
+  <Card title="Multi-Project" icon="folder-tree" href="/features/projects">
+    Manage multiple projects with per-project settings, members, and modules.
   </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
+  <Card title="Time Tracking" icon="clock" href="/features/time-tracking">
+    Log time against issues and projects, generate reports for billing and planning.
   </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
+  <Card title="Wiki" icon="book-open" href="/features/wiki">
+    Collaborative wikis per project with Markdown support and version history.
   </Card>
-</Columns>
+  <Card title="Forums" icon="comments" href="/features/forums">
+    Discussion boards to keep team conversations organized per project.
+  </Card>
+  <Card title="Repository Browsing" icon="code-branch" href="/admin/repositories">
+    Browse Git, SVN, Mercurial, and other repositories directly in Redmine.
+  </Card>
+  <Card title="Gantt & Calendar" icon="calendar" href="/features/calendar-gantt">
+    Visualize project timelines with Gantt charts and calendar views.
+  </Card>
+  <Card title="REST API" icon="plug" href="/developer/rest-api-overview">
+    Integrate Redmine with other tools via a full-featured REST API.
+  </Card>
+  <Card title="Plugins" icon="puzzle-piece" href="/developer/plugin-overview">
+    Extend functionality with a rich ecosystem of community plugins.
+  </Card>
+</CardGroup>
 
-## Need inspiration?
+## Key highlights
 
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+- **Role-based access control** — Fine-grained permissions per project and user role
+- **Custom fields** — Add custom data to issues, projects, users, and more
+- **Email notifications** — Stay informed with configurable email alerts
+- **LDAP / Active Directory** — Authenticate users against your existing directory
+- **Two-factor authentication** — Secure accounts with TOTP-based 2FA
+- **Webhooks** — Trigger external services on Redmine events
+- **OAuth2** — Grant third-party applications scoped API access
+- **Themes** — Customize the look and feel with community or custom themes
+- **Internationalization** — Supports 50+ languages out of the box
+
+## Navigation
+
+<CardGroup cols={2}>
+  <Card title="User Guide" icon="user" href="/introduction">
+    Learn how to use Redmine as a project member — create issues, log time, collaborate on wikis, and more.
+  </Card>
+  <Card title="Administration" icon="shield" href="/admin/installation">
+    Set up and configure Redmine — installation, user management, email, LDAP, and system settings.
+  </Card>
+  <Card title="Developer Guide" icon="terminal" href="/developer/plugin-overview">
+    Build plugins, create themes, and integrate with the REST API.
+  </Card>
+  <Card title="Contributing" icon="heart" href="/developer/contributing">
+    Help improve Redmine — learn how to submit patches and run the test suite.
+  </Card>
+</CardGroup>

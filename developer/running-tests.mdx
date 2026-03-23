@@ -1,0 +1,275 @@
+---
+title: "Running tests"
+description: "Set up the test environment and run Redmine's test suite, including unit, functional, integration, and system tests."
+---
+
+Redmine uses the Rails built-in testing stack (Minitest). Tests live under the `test/` directory and are organised by type.
+
+```text
+test/
+├── controllers/        # Controller tests
+├── functional/         # Legacy functional tests
+├── helpers/            # View helper tests
+├── integration/        # Integration tests
+├── mailers/            # Mailer tests
+├── models/             # Model/unit tests
+├── system/             # Capybara system tests
+├── unit/               # Additional unit tests
+├── fixtures/           # Test data (YAML)
+└── test_helper.rb
+```
+
+## Prerequisites
+
+Before running tests you need:
+
+1. A configured **development** database and a separate **test** database (see your `config/database.yml`)
+2. All gem dependencies installed, including the test group
+
+<Note>
+  If you previously ran `bundle install` while skipping test dependencies, delete `.bundle/config` and run `bundle install` again to pick up the test gems.
+</Note>
+
+```bash
+rm -f .bundle/config
+bundle install
+```
+
+Key test gems installed by this step:
+
+| Gem | Purpose |
+|---|---|
+| `rails-dom-testing` | DOM assertions in controller tests |
+| `capybara` | Browser-based system tests |
+| `rubocop` | Static analysis (see [Contributing](/developer/contributing)) |
+| `rubocop-performance` | Performance cops |
+| `rubocop-rails` | Rails cops |
+
+## Setting up the test database
+
+Create and migrate the test database before the first run:
+
+```bash
+bundle exec rake db:create RAILS_ENV=test
+bundle exec rake db:migrate RAILS_ENV=test
+```
+
+Redmine uses fixture files (YAML) in `test/fixtures/` to seed test data. Rails loads them automatically when you run the test suite.
+
+## Running the full test suite
+
+```bash
+bundle exec rake test
+```
+
+This runs all unit, functional, and integration tests. It excludes Capybara system tests and the Redmine.pm Apache module tests.
+
+### Run tests in parallel
+
+Speed up the suite by setting `PARALLEL_WORKERS` to the number of parallel processes you want:
+
+```bash
+PARALLEL_WORKERS=8 bundle exec rake test
+```
+
+### List available test tasks
+
+```bash
+rake --tasks test
+```
+
+## Running specific tests
+
+<CodeGroup>
+
+```bash Single test file
+ruby test/unit/issue_test.rb
+```
+
+```bash Single test case
+ruby test/unit/issue_test.rb -n test_create
+```
+
+```bash Functional tests only
+bundle exec rake test:functionals
+```
+
+```bash Integration tests only
+bundle exec rake test:integration
+```
+
+```bash Unit tests only
+bundle exec rake test:units
+```
+
+</CodeGroup>
+
+## System tests (Capybara)
+
+System tests drive a real browser via Capybara and require **Chrome** to be installed and available on your `PATH`. The `webdrivers` gem manages ChromeDriver automatically.
+
+```bash
+rails test:system
+```
+
+### Environment variables for system tests
+
+| Variable | Description |
+|---|---|
+| `CAPYBARA_SERVER_HOST` | IP address the test server listens on (e.g. `0.0.0.0` for all interfaces) |
+| `CAPYBARA_SERVER_PORT` | Port for the Capybara test server |
+| `CAPYBARA_APP_HOST` | Custom application URL (default: localhost) |
+| `SELENIUM_REMOTE_URL` | Remote Selenium/ChromeDriver URL |
+| `GOOGLE_CHROME_OPTS_ARGS` | Comma-delimited Chrome options |
+
+#### Run system tests in headless mode
+
+```bash
+export GOOGLE_CHROME_OPTS_ARGS="headless,disable-gpu,no-sandbox,disable-dev-shm-usage"
+rails test:system
+```
+
+#### Run against a remote Selenium instance (e.g. Docker)
+
+```bash
+export SELENIUM_REMOTE_URL="http://selenium-host:4444/wd/hub"
+export CAPYBARA_SERVER_HOST="0.0.0.0"
+rails test:system
+```
+
+## SCM (version control) tests
+
+Redmine supports multiple version control systems. Integration tests for each require a local test repository.
+
+```bash
+# List available SCM test setup tasks
+rake --tasks test:scm:setup
+
+# Set up all test repositories at once
+rake test:scm:setup:all
+```
+
+Repositories are unpacked into `{redmine_root}/tmp/test`. If a test repository is not present, the tests that require it are automatically skipped.
+
+## LDAP tests
+
+To run the LDAP authentication tests:
+
+<Steps>
+  <Step title="Start a test LDAP server">
+    Load the bundled LDAP export into your test LDAP server:
+
+    ```bash
+    # Import the test data
+    ldapadd -x -D "cn=admin,dc=redmine,dc=org" -w secret \
+      -f test/fixtures/ldap/test-ldap.ldif
+    ```
+
+    The tests expect the server at `127.0.0.1:389` by default.
+  </Step>
+  <Step title="Override the host if needed">
+    If your LDAP server runs on a different host, set:
+
+    ```bash
+    export REDMINE_TEST_LDAP_SERVER=your-ldap-host
+    ```
+  </Step>
+  <Step title="Run the tests">
+    ```bash
+    bundle exec rake test
+    ```
+
+    If the LDAP server is unreachable, LDAP-dependent tests are skipped automatically.
+  </Step>
+</Steps>
+
+## Redmine.pm tests
+
+<Warning>
+  The Redmine.pm tests are a work in progress and require a non-trivial server setup.
+</Warning>
+
+These tests exercise the Apache mod_perl integration for repository access control. You need:
+
+- Apache with `mod_perl` and `mod_dav_svn`
+- `Redmine.pm` configured
+- An empty SVN repository accessible at `http://127.0.0.1/svn/ecookbook`
+
+Run the tests with:
+
+```bash
+ruby test/extra/redmine_pm/repository_subversion_test.rb
+```
+
+Set `REDMINE_TEST_DAV_SERVER` if your SVN server is not on localhost:
+
+```bash
+export REDMINE_TEST_DAV_SERVER=your-svn-host
+ruby test/extra/redmine_pm/repository_subversion_test.rb
+```
+
+## Static analysis
+
+### RuboCop
+
+RuboCop checks Ruby code against the project style rules. Run it before submitting a patch:
+
+```bash
+# Check all files
+bundle exec rubocop
+
+# Check specific files
+bundle exec rubocop app/models/issue.rb
+```
+
+See [Contributing](/developer/contributing#coding-style) for details on the project's RuboCop configuration.
+
+### Stylelint (CSS)
+
+```bash
+# Install Node dependencies (first time only)
+yarn install
+
+# Lint CSS files
+npx stylelint "app/assets/stylesheets/**/*.css"
+```
+
+## Troubleshooting
+
+<AccordionGroup>
+  <Accordion title="Tests fail with 'database does not exist'">
+    Create the test database and run migrations:
+
+    ```bash
+    bundle exec rake db:create RAILS_ENV=test
+    bundle exec rake db:migrate RAILS_ENV=test
+    ```
+  </Accordion>
+
+  <Accordion title="Missing test gems (LoadError)">
+    Delete your bundle config and reinstall with all groups:
+
+    ```bash
+    rm -f .bundle/config
+    bundle install
+    ```
+  </Accordion>
+
+  <Accordion title="Capybara tests fail: Chrome not found">
+    Install Google Chrome and make sure `google-chrome` or `google-chrome-stable` is on your `PATH`. The `webdrivers` gem handles ChromeDriver automatically once Chrome is available.
+  </Accordion>
+
+  <Accordion title="SCM tests are skipped">
+    Test repositories have not been set up. Run:
+
+    ```bash
+    rake test:scm:setup:all
+    ```
+
+    Repositories will be extracted to `tmp/test/`.
+  </Accordion>
+
+  <Accordion title="LDAP tests are skipped">
+    The LDAP server is not running or not reachable at `127.0.0.1:389`. Start your test LDAP server and ensure it is accessible, or set `REDMINE_TEST_LDAP_SERVER` to point to the correct host.
+  </Accordion>
+</AccordionGroup>

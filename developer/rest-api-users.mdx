@@ -1,0 +1,276 @@
+---
+title: Users API
+description: Manage Redmine user accounts via the REST API. Most endpoints require administrator privileges.
+---
+
+The Users API lets you create, retrieve, update, and delete Redmine user accounts.
+
+<Warning>
+  Most Users API endpoints require **administrator** privileges. The only exception is `GET /users/:id.json`, which any authenticated user can call for visible users.
+</Warning>
+
+## Endpoints
+
+| Method | Path | Description | Admin required |
+|--------|------|-------------|----------------|
+| `GET` | `/users.json` | List users. | Yes |
+| `GET` | `/users/:id.json` | Get a single user. | No |
+| `POST` | `/users.json` | Create a user. | Yes |
+| `PUT` | `/users/:id.json` | Update a user. | Yes |
+| `DELETE` | `/users/:id.json` | Delete a user. | Yes |
+
+---
+
+## List users
+
+`GET /users.json`
+
+Returns a paginated list of all users. Requires administrator access.
+
+### Query parameters
+
+<ParamField query="status" type="number" default="1">
+  Filter by user status. `0` = anonymous, `1` = active, `2` = registered (not yet activated), `3` = locked.
+</ParamField>
+
+<ParamField query="name" type="string">
+  Filter users whose login, firstname, lastname, or email contains this string.
+</ParamField>
+
+<ParamField query="group_id" type="number">
+  Filter users who are members of this group.
+</ParamField>
+
+<ParamField query="offset" type="number" default="0">
+  Number of records to skip.
+</ParamField>
+
+<ParamField query="limit" type="number" default="25">
+  Number of records per page (max 100).
+</ParamField>
+
+### Example
+
+```bash
+curl -H "X-Redmine-API-Key: ADMIN_API_KEY" \
+  "https://redmine.example.com/users.json?status=1&limit=50"
+```
+
+### Response
+
+```json
+{
+  "users": [
+    {
+      "id": 3,
+      "login": "jsmith",
+      "firstname": "Jane",
+      "lastname": "Smith",
+      "mail": "jsmith@example.com",
+      "created_on": "2024-01-10T08:00:00Z",
+      "updated_on": "2024-03-01T12:00:00Z",
+      "last_login_on": "2024-03-20T09:30:00Z",
+      "status": 1
+    }
+  ],
+  "total_count": 1,
+  "offset": 0,
+  "limit": 25
+}
+```
+
+---
+
+## Get user
+
+`GET /users/:id.json`
+
+Returns a single user. Use `current` as the ID to get the authenticated user's profile.
+
+### Path parameters
+
+<ParamField path="id" type="string" required>
+  The numeric user ID, or `current` for the authenticated user.
+</ParamField>
+
+### Query parameters
+
+<ParamField query="include" type="string">
+  Comma-separated list of associations to embed. Valid values: `memberships`, `groups`.
+</ParamField>
+
+### Examples
+
+```bash
+# Get a specific user (admin only for full details)
+curl -H "X-Redmine-API-Key: ADMIN_API_KEY" \
+  "https://redmine.example.com/users/3.json?include=memberships,groups"
+
+# Get the currently authenticated user
+curl -H "X-Redmine-API-Key: YOUR_API_KEY" \
+  https://redmine.example.com/users/current.json
+```
+
+### Response fields
+
+<ResponseField name="user" type="object" required>
+  <Expandable title="user properties">
+    <ResponseField name="id" type="number">Unique user ID.</ResponseField>
+    <ResponseField name="login" type="string">Username (max 60 characters, alphanumeric and `-_@.`).</ResponseField>
+    <ResponseField name="firstname" type="string">First name (max 30 characters).</ResponseField>
+    <ResponseField name="lastname" type="string">Last name (max 255 characters).</ResponseField>
+    <ResponseField name="mail" type="string">Email address.</ResponseField>
+    <ResponseField name="status" type="number">Account status: `1` active, `2` registered, `3` locked.</ResponseField>
+    <ResponseField name="admin" type="boolean">Whether the user has administrator privileges. Only shown to administrators.</ResponseField>
+    <ResponseField name="auth_source_id" type="number">ID of the LDAP authentication source, if any.</ResponseField>
+    <ResponseField name="mail_notification" type="string">Email notification preference. Values: `all`, `selected`, `only_my_events`, `only_assigned`, `only_owner`, `only_my_watches`, `none`.</ResponseField>
+    <ResponseField name="last_login_on" type="string">ISO 8601 timestamp of last login. Only shown to administrators.</ResponseField>
+    <ResponseField name="created_on" type="string">ISO 8601 account creation timestamp.</ResponseField>
+    <ResponseField name="updated_on" type="string">ISO 8601 last update timestamp.</ResponseField>
+    <ResponseField name="memberships" type="array">Project memberships with roles (included when requested).</ResponseField>
+    <ResponseField name="groups" type="array">Group memberships (included when requested).</ResponseField>
+    <ResponseField name="custom_fields" type="array">Custom field values.</ResponseField>
+  </Expandable>
+</ResponseField>
+
+---
+
+## Create user
+
+`POST /users.json`
+
+Creates a new user account. Requires administrator access.
+
+### Request body
+
+Wrap all fields inside a `user` object.
+
+<ParamField body="user.login" type="string" required>
+  Username. Max 60 characters. Alphanumeric, `-`, `_`, `@`, and `.` only.
+</ParamField>
+
+<ParamField body="user.firstname" type="string" required>
+  First name. Max 30 characters.
+</ParamField>
+
+<ParamField body="user.lastname" type="string" required>
+  Last name. Max 255 characters.
+</ParamField>
+
+<ParamField body="user.mail" type="string" required>
+  Email address.
+</ParamField>
+
+<ParamField body="user.password" type="string">
+  Password. Required unless `generate_password` is `true` or an `auth_source_id` is specified.
+</ParamField>
+
+<ParamField body="user.password_confirmation" type="string">
+  Password confirmation. Must match `password`.
+</ParamField>
+
+<ParamField body="user.generate_password" type="boolean" default="false">
+  When `true`, Redmine generates a random password and sends it to the user by email.
+</ParamField>
+
+<ParamField body="user.auth_source_id" type="number">
+  ID of an LDAP authentication source. When set, the password is managed by LDAP.
+</ParamField>
+
+<ParamField body="user.admin" type="boolean" default="false">
+  Grant administrator privileges.
+</ParamField>
+
+<ParamField body="user.mail_notification" type="string" default="only_my_events">
+  Email notification setting. One of: `all`, `selected`, `only_my_events`, `only_assigned`, `only_owner`, `only_my_watches`, `none`.
+</ParamField>
+
+<ParamField body="user.must_change_passwd" type="boolean" default="false">
+  Force the user to change their password on next login.
+</ParamField>
+
+<ParamField body="user.custom_fields" type="object[]">
+  Array of custom field values: `[{"id": 1, "value": "value"}]`.
+</ParamField>
+
+### Example
+
+```bash
+curl -X POST \
+  -H "X-Redmine-API-Key: ADMIN_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "user": {
+      "login": "jdoe",
+      "firstname": "John",
+      "lastname": "Doe",
+      "mail": "jdoe@example.com",
+      "password": "s3cur3P@ss",
+      "password_confirmation": "s3cur3P@ss",
+      "mail_notification": "only_my_events"
+    }
+  }' \
+  https://redmine.example.com/users.json
+```
+
+A successful response returns `201 Created` with the new user in the body.
+
+---
+
+## Update user
+
+`PUT /users/:id.json`
+
+Updates an existing user account. Requires administrator access.
+
+### Path parameters
+
+<ParamField path="id" type="number" required>
+  The numeric ID of the user to update.
+</ParamField>
+
+### Example
+
+```bash
+curl -X PUT \
+  -H "X-Redmine-API-Key: ADMIN_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "user": {
+      "firstname": "Jonathan",
+      "mail_notification": "all",
+      "must_change_passwd": true
+    }
+  }' \
+  https://redmine.example.com/users/3.json
+```
+
+A successful response returns `200 OK`.
+
+---
+
+## Delete user
+
+`DELETE /users/:id.json`
+
+Deletes a user account. Requires administrator access.
+
+<Warning>
+  Deleting a user is irreversible. Issues, time entries, and journal entries authored by this user are preserved but will show a deleted user.
+</Warning>
+
+### Path parameters
+
+<ParamField path="id" type="number" required>
+  The numeric ID of the user to delete.
+</ParamField>
+
+### Example
+
+```bash
+curl -X DELETE \
+  -H "X-Redmine-API-Key: ADMIN_API_KEY" \
+  https://redmine.example.com/users/3.json
+```
+
+A successful response returns `200 OK`.

@@ -1,0 +1,380 @@
+---
+title: Issues API
+description: Create, retrieve, update, and delete Redmine issues via the REST API.
+---
+
+The Issues API lets you manage Redmine issues programmatically. All endpoints accept and return JSON or XML.
+
+<Info>
+  Requests must be authenticated. See [REST API authentication](/developer/rest-api-authentication) for details.
+</Info>
+
+## Endpoints
+
+| Method | Path | Description |
+|--------|------|-------------|
+| `GET` | `/issues.json` | List issues. |
+| `GET` | `/issues/:id.json` | Get a single issue. |
+| `POST` | `/issues.json` | Create an issue. |
+| `PUT` | `/issues/:id.json` | Update an issue. |
+| `DELETE` | `/issues/:id.json` | Delete an issue. |
+
+---
+
+## List issues
+
+`GET /issues.json`
+
+Returns a paginated list of issues visible to the authenticated user.
+
+### Query parameters
+
+<ParamField query="project_id" type="string">
+  Filter by project identifier or numeric ID.
+</ParamField>
+
+<ParamField query="tracker_id" type="number">
+  Filter by tracker ID.
+</ParamField>
+
+<ParamField query="status_id" type="string" default="open">
+  Filter by status. Use `open`, `closed`, or `*` for all, or a numeric status ID.
+</ParamField>
+
+<ParamField query="assigned_to_id" type="number">
+  Filter by assignee user ID. Use `me` for the authenticated user.
+</ParamField>
+
+<ParamField query="author_id" type="number">
+  Filter by author user ID.
+</ParamField>
+
+<ParamField query="priority_id" type="number">
+  Filter by priority ID.
+</ParamField>
+
+<ParamField query="fixed_version_id" type="number">
+  Filter by target version ID.
+</ParamField>
+
+<ParamField query="category_id" type="number">
+  Filter by category ID.
+</ParamField>
+
+<ParamField query="subject" type="string">
+  Filter issues whose subject contains this string.
+</ParamField>
+
+<ParamField query="created_on" type="string">
+  Filter by creation date. Supports operators: `>=2024-01-01`, `<=2024-12-31`.
+</ParamField>
+
+<ParamField query="updated_on" type="string">
+  Filter by last update date. Supports operators: `>=2024-01-01`.
+</ParamField>
+
+<ParamField query="due_date" type="string">
+  Filter by due date.
+</ParamField>
+
+<ParamField query="include" type="string">
+  Comma-separated list of associations to embed. Valid values: `journals`, `relations`, `changesets`, `attachments`, `allowed_statuses`.
+</ParamField>
+
+<ParamField query="offset" type="number" default="0">
+  Number of records to skip.
+</ParamField>
+
+<ParamField query="limit" type="number" default="25">
+  Number of records per page (max 100).
+</ParamField>
+
+### Example
+
+```bash
+curl -H "X-Redmine-API-Key: YOUR_API_KEY" \
+  "https://redmine.example.com/issues.json?project_id=myproject&status_id=open&limit=10"
+```
+
+### Response
+
+```json
+{
+  "issues": [
+    {
+      "id": 42,
+      "project": { "id": 1, "name": "My Project" },
+      "tracker": { "id": 1, "name": "Bug" },
+      "status": { "id": 1, "name": "New" },
+      "priority": { "id": 2, "name": "Normal" },
+      "author": { "id": 3, "name": "Jane Smith" },
+      "assigned_to": { "id": 4, "name": "John Doe" },
+      "subject": "Login page throws 500 error",
+      "description": "Steps to reproduce...",
+      "start_date": "2024-03-01",
+      "due_date": "2024-03-15",
+      "done_ratio": 0,
+      "is_private": false,
+      "estimated_hours": 4.0,
+      "created_on": "2024-03-01T09:00:00Z",
+      "updated_on": "2024-03-02T14:30:00Z",
+      "closed_on": null
+    }
+  ],
+  "total_count": 1,
+  "offset": 0,
+  "limit": 25
+}
+```
+
+---
+
+## Get issue
+
+`GET /issues/:id.json`
+
+Returns a single issue by ID.
+
+### Path parameters
+
+<ParamField path="id" type="number" required>
+  The numeric ID of the issue.
+</ParamField>
+
+### Query parameters
+
+<ParamField query="include" type="string">
+  Comma-separated list of associations to embed. Valid values: `journals`, `relations`, `changesets`, `attachments`, `allowed_statuses`.
+</ParamField>
+
+### Example
+
+```bash
+# Get issue with journals and relations embedded
+curl -H "X-Redmine-API-Key: YOUR_API_KEY" \
+  "https://redmine.example.com/issues/42.json?include=journals,relations"
+```
+
+### Response fields
+
+<ResponseField name="issue" type="object" required>
+  <Expandable title="issue properties">
+    <ResponseField name="id" type="number">Unique issue ID.</ResponseField>
+    <ResponseField name="project" type="object">Project reference (`id`, `name`).</ResponseField>
+    <ResponseField name="tracker" type="object">Tracker reference (`id`, `name`).</ResponseField>
+    <ResponseField name="status" type="object">Status reference (`id`, `name`).</ResponseField>
+    <ResponseField name="priority" type="object">Priority reference (`id`, `name`).</ResponseField>
+    <ResponseField name="author" type="object">Author reference (`id`, `name`).</ResponseField>
+    <ResponseField name="assigned_to" type="object">Assignee reference (`id`, `name`).</ResponseField>
+    <ResponseField name="fixed_version" type="object">Target version reference (`id`, `name`).</ResponseField>
+    <ResponseField name="category" type="object">Category reference (`id`, `name`).</ResponseField>
+    <ResponseField name="subject" type="string">Issue subject/title.</ResponseField>
+    <ResponseField name="description" type="string">Full issue description (Textile or Markdown).</ResponseField>
+    <ResponseField name="start_date" type="string">Start date in `YYYY-MM-DD` format.</ResponseField>
+    <ResponseField name="due_date" type="string">Due date in `YYYY-MM-DD` format.</ResponseField>
+    <ResponseField name="done_ratio" type="number">Percentage of completion (0–100).</ResponseField>
+    <ResponseField name="is_private" type="boolean">Whether the issue is private.</ResponseField>
+    <ResponseField name="estimated_hours" type="number">Estimated effort in hours.</ResponseField>
+    <ResponseField name="spent_hours" type="number">Total hours logged on this issue.</ResponseField>
+    <ResponseField name="total_spent_hours" type="number">Hours logged on this issue and its descendants.</ResponseField>
+    <ResponseField name="custom_fields" type="array">Array of custom field values (`id`, `name`, `value`).</ResponseField>
+    <ResponseField name="created_on" type="string">ISO 8601 creation timestamp.</ResponseField>
+    <ResponseField name="updated_on" type="string">ISO 8601 last update timestamp.</ResponseField>
+    <ResponseField name="closed_on" type="string">ISO 8601 close timestamp, or `null`.</ResponseField>
+    <ResponseField name="journals" type="array">History entries (included when requested).</ResponseField>
+    <ResponseField name="relations" type="array">Issue relations (included when requested).</ResponseField>
+    <ResponseField name="attachments" type="array">File attachments (included when requested).</ResponseField>
+    <ResponseField name="changesets" type="array">Related VCS changesets (included when requested).</ResponseField>
+  </Expandable>
+</ResponseField>
+
+---
+
+## Create issue
+
+`POST /issues.json`
+
+Creates a new issue. The authenticated user must have the **Add issues** permission in the target project.
+
+### Request body
+
+Wrap all fields inside an `issue` object.
+
+<ParamField body="issue.project_id" type="number" required>
+  ID of the project to create the issue in.
+</ParamField>
+
+<ParamField body="issue.tracker_id" type="number">
+  Tracker ID. Defaults to the project's first tracker.
+</ParamField>
+
+<ParamField body="issue.status_id" type="number">
+  Initial status ID. Defaults to the first status in the workflow.
+</ParamField>
+
+<ParamField body="issue.priority_id" type="number">
+  Priority ID. Defaults to the default priority.
+</ParamField>
+
+<ParamField body="issue.subject" type="string" required>
+  Issue subject. Maximum 255 characters.
+</ParamField>
+
+<ParamField body="issue.description" type="string">
+  Issue description.
+</ParamField>
+
+<ParamField body="issue.category_id" type="number">
+  Category ID.
+</ParamField>
+
+<ParamField body="issue.fixed_version_id" type="number">
+  Target version ID.
+</ParamField>
+
+<ParamField body="issue.assigned_to_id" type="number">
+  Assignee user or group ID.
+</ParamField>
+
+<ParamField body="issue.parent_issue_id" type="number">
+  Parent issue ID for creating subtasks.
+</ParamField>
+
+<ParamField body="issue.start_date" type="string">
+  Start date in `YYYY-MM-DD` format.
+</ParamField>
+
+<ParamField body="issue.due_date" type="string">
+  Due date in `YYYY-MM-DD` format.
+</ParamField>
+
+<ParamField body="issue.estimated_hours" type="number">
+  Estimated effort in hours.
+</ParamField>
+
+<ParamField body="issue.done_ratio" type="number">
+  Percentage completion (0–100).
+</ParamField>
+
+<ParamField body="issue.is_private" type="boolean">
+  Whether to create a private issue.
+</ParamField>
+
+<ParamField body="issue.watcher_user_ids" type="number[]">
+  Array of user IDs to add as watchers.
+</ParamField>
+
+<ParamField body="issue.custom_fields" type="object[]">
+  Array of custom field values: `[{"id": 1, "value": "custom value"}]`.
+</ParamField>
+
+### Example
+
+```bash
+curl -X POST \
+  -H "X-Redmine-API-Key: YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "issue": {
+      "project_id": 1,
+      "tracker_id": 1,
+      "subject": "Login page throws 500 error",
+      "description": "Steps to reproduce: 1. Go to /login ...",
+      "priority_id": 2,
+      "assigned_to_id": 4
+    }
+  }' \
+  https://redmine.example.com/issues.json
+```
+
+A successful response returns `201 Created` with the new issue in the body, and a `Location` header pointing to the new resource.
+
+---
+
+## Update issue
+
+`PUT /issues/:id.json`
+
+Updates an existing issue. Only include fields you want to change — omitted fields are left unchanged.
+
+### Path parameters
+
+<ParamField path="id" type="number" required>
+  The numeric ID of the issue to update.
+</ParamField>
+
+### Request body fields
+
+All the same fields as [Create issue](#create-issue) apply, plus:
+
+<ParamField body="issue.notes" type="string">
+  A journal note to attach to this update.
+</ParamField>
+
+<ParamField body="issue.private_notes" type="boolean">
+  Whether the journal note is private.
+</ParamField>
+
+### Example
+
+```bash
+curl -X PUT \
+  -H "X-Redmine-API-Key: YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "issue": {
+      "status_id": 2,
+      "done_ratio": 50,
+      "notes": "Started working on this."
+    }
+  }' \
+  https://redmine.example.com/issues/42.json
+```
+
+A successful response returns `200 OK`.
+
+---
+
+## Delete issue
+
+`DELETE /issues/:id.json`
+
+Deletes an issue. This action is irreversible. The authenticated user must have the **Delete issues** permission.
+
+### Path parameters
+
+<ParamField path="id" type="number" required>
+  The numeric ID of the issue to delete.
+</ParamField>
+
+### Example
+
+```bash
+curl -X DELETE \
+  -H "X-Redmine-API-Key: YOUR_API_KEY" \
+  https://redmine.example.com/issues/42.json
+```
+
+A successful response returns `200 OK` with no body.
+
+<Warning>
+  Deleting an issue also deletes all its associated journals, time entries, attachments, and relations.
+</Warning>
+
+## Issue watchers
+
+You can manage issue watchers with dedicated watcher endpoints.
+
+```bash
+# Add a watcher
+curl -X POST \
+  -H "X-Redmine-API-Key: YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"user_id": 5}' \
+  https://redmine.example.com/issues/42/watchers.json
+
+# Remove a watcher
+curl -X DELETE \
+  -H "X-Redmine-API-Key: YOUR_API_KEY" \
+  https://redmine.example.com/issues/42/watchers/5.json
+```

@@ -5,3 +5,11 @@
 # Draft content
 drafts/
 *.draft.mdx
+
+# Legacy starter kit files
+essentials/
+api-reference/
+ai-tools/
+/quickstart.mdx
+development.mdx
+snippets/

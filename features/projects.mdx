@@ -1,0 +1,160 @@
+---
+title: "Project management"
+description: "Create and configure Redmine projects, manage members, enable modules, and organise work with subprojects."
+---
+
+Projects are the top-level containers in Redmine. Each project has its own issues, wiki, forums, files, and members. Projects can be nested to create a hierarchy of subprojects.
+
+<CardGroup cols={2}>
+  <Card title="Create a project" icon="folder-plus">
+    Set up a new project with its identifier, description, and visibility.
+  </Card>
+  <Card title="Manage members" icon="users">
+    Add users and groups with specific roles and permissions.
+  </Card>
+  <Card title="Enable modules" icon="puzzle-piece">
+    Turn individual features on or off per project.
+  </Card>
+  <Card title="Subprojects" icon="folder-tree">
+    Nest projects under a parent to share members and organise work.
+  </Card>
+</CardGroup>
+
+## Creating a project
+
+<Steps>
+  <Step title="Open the new project form">
+    Click **New project** in the top navigation or go to **Administration → Projects → New project**.
+  </Step>
+  <Step title="Fill in project details">
+    Provide a **Name** and optionally a **Description** and **Homepage** URL.
+  </Step>
+  <Step title="Set the identifier">
+    The **Identifier** is a lowercase slug used in URLs (for example, `my-project`). It can only contain lowercase letters, digits, hyphens, and underscores and cannot be all digits. The identifier cannot be changed after the project is created.
+  </Step>
+  <Step title="Configure visibility">
+    Choose **Public** to allow any user (including anonymous users if permitted) to view the project, or **Private** to restrict access to members only.
+  </Step>
+  <Step title="Set a parent project (optional)">
+    Select a **Parent project** to make this a subproject. Members and settings can optionally be inherited from the parent.
+  </Step>
+  <Step title="Save">
+    Click **Create**. You are redirected to the project settings page where you can configure modules and members.
+  </Step>
+</Steps>
+
+## Project statuses
+
+| Status | Meaning |
+|---|---|
+| **Active** | The project is open for work. Issues can be created and updated. |
+| **Closed** | The project is read-only. No new issues or changes are accepted. |
+| **Archived** | The project is hidden from all listings. Data is preserved but inaccessible via the UI. |
+
+## Project settings
+
+Open **Settings** from within a project to configure the following sections.
+
+<AccordionGroup>
+  <Accordion title="General">
+    - **Name** — display name of the project
+    - **Description** — shown on the project overview page
+    - **Homepage** — external URL linked from the overview
+    - **Public / Private** — project visibility
+    - **Inherit members** — whether member roles are inherited from the parent project
+    - **Default issue query** — pre-selected filter when opening the Issues list
+    - **Default assignee** — fallback assignee when no assignee is set on a new issue
+    - **Default version** — pre-selected target version for new issues
+  </Accordion>
+  <Accordion title="Modules">
+    Enable or disable individual features for the project. Disabled modules are hidden from the project navigation.
+
+    Available modules include: Issue tracking, Time tracking, News, Documents, Files, Wiki, Forums, Calendar, Gantt, Repository, and Activity.
+  </Accordion>
+  <Accordion title="Members">
+    Add users or groups to the project and assign one or more roles. Roles determine which actions each member can perform.
+
+    Members can be added individually or by group. If **Inherit members** is enabled, members from the parent project are automatically included.
+  </Accordion>
+  <Accordion title="Versions">
+    Define versions (milestones) for the project. Versions have a name, optional due date, and a status (open, locked, or closed). Issues can be targeted to a version.
+  </Accordion>
+  <Accordion title="Issue categories">
+    Create categories for grouping issues within the project. Each category can have a default assignee.
+  </Accordion>
+  <Accordion title="Repositories">
+    Connect one or more version control repositories (Git, SVN, Mercurial, etc.) to the project. Changes in the repository can be linked to issues.
+  </Accordion>
+  <Accordion title="Trackers">
+    Choose which trackers are available for issues in this project. Trackers not selected here won't appear in the new issue form.
+  </Accordion>
+  <Accordion title="Custom fields">
+    Enable project-level custom fields that apply to issues in this project.
+  </Accordion>
+</AccordionGroup>
+
+## Enabling and disabling modules
+
+<Steps>
+  <Step title="Go to project settings">
+    Open the project and click **Settings** in the sidebar.
+  </Step>
+  <Step title="Open the Modules tab">
+    Click the **Modules** tab.
+  </Step>
+  <Step title="Toggle modules">
+    Check or uncheck each module. Enabled modules appear as items in the project sidebar.
+  </Step>
+  <Step title="Save">
+    Click **Save** to apply the changes.
+  </Step>
+</Steps>
+
+<Note>
+  Disabling a module hides it from the UI but does not delete its data. Re-enabling the module restores access to all existing content.
+</Note>
+
+## Project hierarchy (subprojects)
+
+Redmine supports arbitrarily deep project trees. A project with a **Parent project** set is called a subproject.
+
+- Subprojects appear indented under their parent in the project list.
+- Issues can optionally include issues from all subprojects.
+- Versions, members, and custom fields can be shared or inherited from parent projects.
+- Setting **Inherit members** on a subproject copies the parent's member roles into the subproject.
+
+<Tip>
+  Use subprojects to represent components, teams, or phases of a larger project while keeping shared configuration at the parent level.
+</Tip>
+
+## Project members
+
+Members are users or groups associated with a project through one or more **roles**.
+
+<Steps>
+  <Step title="Open the Members tab">
+    Go to **Project → Settings → Members**.
+  </Step>
+  <Step title="Add a member">
+    Select a user or group from the search field and choose the role(s) to assign. Click **Add**.
+  </Step>
+  <Step title="Edit or remove a member">
+    Click the edit icon next to a member to change their roles, or the delete icon to remove them from the project.
+  </Step>
+</Steps>
+
+<Info>
+  A user can have multiple roles in the same project. Their effective permissions are the union of all assigned roles.
+</Info>
+
+## Project overview
+
+The project overview page (`/projects/:identifier`) shows a summary of the project:
+
+- Project description and homepage link
+- Latest news items
+- Active members
+- Latest issues
+- Current versions and their issue counts
+
+You can customise the overview by editing the project description and ensuring the **News** and **Issues** modules are enabled.

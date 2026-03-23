@@ -1,0 +1,86 @@
+---
+title: "Files"
+description: "Attach files to project versions and manage the project file repository in Redmine."
+---
+
+The Files module provides a project-level file repository for distributing releases, binaries, and other downloadable assets. Files are attached to **versions** (milestones) of a project.
+
+## Enabling the files module
+
+1. Go to **Project → Settings → Modules**.
+2. Check **Files**.
+3. Click **Save**.
+
+A **Files** link appears in the project sidebar.
+
+## Understanding versions and files
+
+In Redmine, downloadable files are attached to **versions**. Versions act as milestones (for example, `v1.0`, `v2.0-beta`). Before uploading files, you need at least one version defined for the project.
+
+<Steps>
+  <Step title="Create a version">
+    Go to **Project → Settings → Versions** and click **New version**. Enter a name, optional due date, and optional description.
+  </Step>
+  <Step title="Open the files list">
+    Click **Files** in the project sidebar.
+  </Step>
+  <Step title="Add a file">
+    Click **Add**.
+  </Step>
+  <Step title="Select the version">
+    Choose the **Version** that the file belongs to from the drop-down list.
+  </Step>
+  <Step title="Upload the file">
+    Click **Choose file** to select a file from your computer.
+  </Step>
+  <Step title="Save">
+    Click **Add**. The file appears in the files list under its version.
+  </Step>
+</Steps>
+
+## Files list
+
+The files list groups files by version and displays:
+
+- File name and size
+- Upload date and uploader
+- SHA-256 and MD5 checksums for download verification
+- Download count
+
+<Tip>
+  Use the checksum values to verify file integrity after downloading, especially for release packages.
+</Tip>
+
+## Managing files
+
+<AccordionGroup>
+  <Accordion title="Deleting a file">
+    Click the delete icon next to a file to remove it from the project. This action requires the `manage_files` permission and cannot be undone.
+  </Accordion>
+  <Accordion title="Browsing by version">
+    Files are grouped by version in the list. Older versions remain visible in the list unless deleted, allowing users to download previous releases.
+  </Accordion>
+  <Accordion title="Multiple files per version">
+    You can attach multiple files to the same version. This is useful for distributing multiple build targets (for example, Windows installer, Linux tarball, macOS disk image) for a single release.
+  </Accordion>
+</AccordionGroup>
+
+## Difference between Files and Documents
+
+| Feature | Files | Documents |
+|---|---|---|
+| Primary purpose | Release distribution | Knowledge base |
+| Organisation | By project version | By administrator-defined category |
+| Metadata | Checksum, download count | Title, description, custom fields |
+| Typical content | Binaries, archives, installers | Specs, user guides, reports |
+
+<Info>
+  Use **Documents** for internal documentation that team members need to reference, and **Files** for distributing versioned releases to end users.
+</Info>
+
+## Permissions
+
+| Action | Permission required |
+|---|---|
+| View files | `view_files` |
+| Manage files (upload, delete) | `manage_files` |

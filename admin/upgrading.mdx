@@ -1,0 +1,155 @@
+---
+title: Upgrading Redmine
+description: Step-by-step instructions for upgrading an existing Redmine installation to a new version.
+---
+
+<Warning>
+  Back up your database and `files` directory before starting the upgrade. Migrations cannot be reversed automatically.
+</Warning>
+
+<Steps>
+  <Step title="Extract the new release">
+    Download the new Redmine release archive and extract it into a separate directory:
+
+    ```bash
+    tar -xzf redmine-x.x.x.tar.gz
+    ```
+
+    Do not overwrite the existing installation directory. Work from the new directory and copy configuration across.
+  </Step>
+
+  <Step title="Copy configuration files">
+    Copy your existing configuration files into the new `config` directory:
+
+    ```bash
+    cp /old/redmine/config/database.yml      /new/redmine/config/database.yml
+    cp /old/redmine/config/configuration.yml /new/redmine/config/configuration.yml
+    ```
+
+    <Note>
+      Before Redmine 1.2, SMTP configuration was stored in `config/email.yml`. It must now be in `config/configuration.yml`.
+    </Note>
+  </Step>
+
+  <Step title="Copy attached files">
+    Copy the contents of the `files` directory from your old installation. This directory contains all uploaded attachments:
+
+    ```bash
+    cp -r /old/redmine/files/. /new/redmine/files/
+    ```
+  </Step>
+
+  <Step title="Copy plugins and themes">
+    Copy your installed plugins and themes into the new installation:
+
+    ```bash
+    cp -r /old/redmine/plugins/. /new/redmine/plugins/
+    cp -r /old/redmine/themes/.  /new/redmine/themes/
+    ```
+
+    <Warning>
+      Plugins from your previous Redmine version may not be compatible with the version you are upgrading to. Check each plugin's changelog and compatibility notes before copying it.
+    </Warning>
+  </Step>
+
+  <Step title="Install required gems">
+    In the new installation directory, install the required gems:
+
+    ```bash
+    bundle install --without development test
+    ```
+
+    If ImageMagick is not installed on your system, skip the `rmagick` group:
+
+    ```bash
+    bundle install --without development test rmagick
+    ```
+
+    Re-run this command if you change the database adapter in `config/database.yml`.
+  </Step>
+
+  <Step title="Regenerate the secret token">
+    If you are upgrading from Redmine 2.x or earlier, first remove the old secret file if it exists:
+
+    ```bash
+    rm -f config/initializers/secret_token.rb
+    ```
+
+    Then generate a new secret:
+
+    ```bash
+    bundle exec rake generate_secret_token
+    ```
+
+    <Warning>
+      Do not replace or edit any other files during this step.
+    </Warning>
+  </Step>
+
+  <Step title="Compile assets (optional)">
+    Redmine recompiles assets automatically on startup. To precompile manually:
+
+    ```bash
+    bundle exec rake assets:precompile RAILS_ENV="production"
+    ```
+
+    For sub-URI deployments:
+
+    ```bash
+    bundle exec rake assets:precompile RAILS_ENV="production" RAILS_RELATIVE_URL_ROOT=/redmine
+    ```
+
+    If you encounter missing assets, clear the output first:
+
+    ```bash
+    bundle exec rake assets:clobber RAILS_ENV="production"
+    bundle exec rake assets:precompile RAILS_ENV="production"
+    ```
+  </Step>
+
+  <Step title="Migrate the database">
+    Apply any pending schema migrations:
+
+    ```bash
+    bundle exec rake db:migrate RAILS_ENV="production"
+    ```
+
+    If you have installed plugins, run their migrations as well:
+
+    ```bash
+    bundle exec rake db:migrate_plugins RAILS_ENV="production"
+    ```
+
+    <Note>
+      If you are also upgrading from a very old Rails version (2.3.14), run plugin migration upgrades first:
+
+      ```bash
+      bundle exec rake db:migrate:upgrade_plugin_migrations RAILS_ENV="production"
+      ```
+    </Note>
+  </Step>
+
+  <Step title="Clear cache and sessions">
+    Clear the application cache and existing sessions:
+
+    ```bash
+    bundle exec rake tmp:cache:clear tmp:sessions:clear
+    ```
+  </Step>
+
+  <Step title="Restart the application server">
+    Restart your application server (Puma, Passenger, Unicorn, etc.) to load the new code.
+  </Step>
+
+  <Step title="Check roles and permissions">
+    Log in as an administrator and navigate to **Administration → Roles & permissions** to review and configure permissions for any new features introduced in the upgraded version.
+  </Step>
+</Steps>
+
+## Plugin compatibility
+
+Plugins are not guaranteed to be compatible across major Redmine versions. After upgrading:
+
+1. Check each plugin's repository or documentation for compatibility with the new Redmine version.
+2. Update or remove plugins that are not compatible before running migrations.
+3. Some plugins may require separate migration steps via `rake db:migrate_plugins`.

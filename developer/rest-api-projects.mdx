@@ -1,0 +1,299 @@
+---
+title: Projects API
+description: List, create, update, archive, and delete Redmine projects via the REST API.
+---
+
+The Projects API gives you programmatic access to Redmine projects and their configuration.
+
+<Info>
+  Requests must be authenticated. See [REST API authentication](/developer/rest-api-authentication) for details.
+</Info>
+
+## Endpoints
+
+| Method | Path | Description |
+|--------|------|-------------|
+| `GET` | `/projects.json` | List projects. |
+| `GET` | `/projects/:id.json` | Get a single project. |
+| `POST` | `/projects.json` | Create a project. |
+| `PUT` | `/projects/:id.json` | Update a project. |
+| `DELETE` | `/projects/:id.json` | Delete a project. |
+| `PUT` | `/projects/:id/archive.json` | Archive a project. |
+| `PUT` | `/projects/:id/unarchive.json` | Unarchive a project. |
+| `PUT` | `/projects/:id/close.json` | Close a project. |
+| `PUT` | `/projects/:id/reopen.json` | Reopen a project. |
+
+---
+
+## List projects
+
+`GET /projects.json`
+
+Returns projects visible to the authenticated user.
+
+### Query parameters
+
+<ParamField query="status" type="number">
+  Filter by project status. `1` = active, `5` = closed, `9` = archived.
+</ParamField>
+
+<ParamField query="include" type="string">
+  Comma-separated list of associations to embed. Valid values: `trackers`, `issue_categories`, `enabled_modules`.
+</ParamField>
+
+<ParamField query="offset" type="number" default="0">
+  Number of records to skip.
+</ParamField>
+
+<ParamField query="limit" type="number" default="25">
+  Number of records per page (max 100).
+</ParamField>
+
+### Example
+
+```bash
+curl -H "X-Redmine-API-Key: YOUR_API_KEY" \
+  "https://redmine.example.com/projects.json?status=1&include=trackers"
+```
+
+### Response
+
+```json
+{
+  "projects": [
+    {
+      "id": 1,
+      "name": "My Project",
+      "identifier": "myproject",
+      "description": "An example project.",
+      "homepage": "https://example.com",
+      "status": 1,
+      "is_public": true,
+      "inherit_members": false,
+      "created_on": "2024-01-15T10:00:00Z",
+      "updated_on": "2024-03-01T08:00:00Z"
+    }
+  ],
+  "total_count": 1,
+  "offset": 0,
+  "limit": 25
+}
+```
+
+---
+
+## Get project
+
+`GET /projects/:id.json`
+
+Returns a single project. You can use the project's numeric ID or its string identifier.
+
+### Path parameters
+
+<ParamField path="id" type="string" required>
+  The project's numeric ID or identifier string (e.g., `myproject`).
+</ParamField>
+
+### Query parameters
+
+<ParamField query="include" type="string">
+  Comma-separated list of associations to embed. Valid values: `trackers`, `issue_categories`, `enabled_modules`.
+</ParamField>
+
+### Example
+
+```bash
+curl -H "X-Redmine-API-Key: YOUR_API_KEY" \
+  "https://redmine.example.com/projects/myproject.json?include=trackers,issue_categories"
+```
+
+### Response fields
+
+<ResponseField name="project" type="object" required>
+  <Expandable title="project properties">
+    <ResponseField name="id" type="number">Unique project ID.</ResponseField>
+    <ResponseField name="name" type="string">Project display name (max 255 characters).</ResponseField>
+    <ResponseField name="identifier" type="string">URL-safe project identifier (lowercase letters, digits, dashes, underscores; max 100 characters).</ResponseField>
+    <ResponseField name="description" type="string">Project description.</ResponseField>
+    <ResponseField name="homepage" type="string">Project homepage URL.</ResponseField>
+    <ResponseField name="status" type="number">Project status: `1` (active), `5` (closed), `9` (archived).</ResponseField>
+    <ResponseField name="is_public" type="boolean">Whether the project is publicly visible.</ResponseField>
+    <ResponseField name="inherit_members" type="boolean">Whether this project inherits members from its parent.</ResponseField>
+    <ResponseField name="parent" type="object">Parent project reference (`id`, `name`), if applicable.</ResponseField>
+    <ResponseField name="default_version" type="object">Default version reference (`id`, `name`).</ResponseField>
+    <ResponseField name="trackers" type="array">Enabled trackers (included when requested).</ResponseField>
+    <ResponseField name="issue_categories" type="array">Issue categories (included when requested).</ResponseField>
+    <ResponseField name="enabled_modules" type="array">Enabled module names (included when requested).</ResponseField>
+    <ResponseField name="custom_fields" type="array">Custom field values.</ResponseField>
+    <ResponseField name="created_on" type="string">ISO 8601 creation timestamp.</ResponseField>
+    <ResponseField name="updated_on" type="string">ISO 8601 last update timestamp.</ResponseField>
+  </Expandable>
+</ResponseField>
+
+---
+
+## Create project
+
+`POST /projects.json`
+
+Creates a new project. The authenticated user must have the **Create project** global permission.
+
+### Request body
+
+Wrap all fields inside a `project` object.
+
+<ParamField body="project.name" type="string" required>
+  Project display name. Maximum 255 characters.
+</ParamField>
+
+<ParamField body="project.identifier" type="string" required>
+  Unique project identifier. Lowercase letters, digits, dashes, and underscores only. Maximum 100 characters. Cannot start with a digit.
+</ParamField>
+
+<ParamField body="project.description" type="string">
+  Project description.
+</ParamField>
+
+<ParamField body="project.homepage" type="string">
+  Project homepage URL.
+</ParamField>
+
+<ParamField body="project.is_public" type="boolean" default="true">
+  Whether the project is publicly visible.
+</ParamField>
+
+<ParamField body="project.parent_id" type="number">
+  ID of the parent project.
+</ParamField>
+
+<ParamField body="project.inherit_members" type="boolean" default="false">
+  Whether to inherit members from the parent project.
+</ParamField>
+
+<ParamField body="project.tracker_ids" type="number[]">
+  Array of tracker IDs to enable for this project.
+</ParamField>
+
+<ParamField body="project.enabled_module_names" type="string[]">
+  Array of module names to enable. Examples: `issue_tracking`, `time_tracking`, `wiki`, `documents`, `files`, `forums`, `news`, `repository`.
+</ParamField>
+
+<ParamField body="project.custom_fields" type="object[]">
+  Array of custom field values: `[{"id": 1, "value": "value"}]`.
+</ParamField>
+
+### Example
+
+```bash
+curl -X POST \
+  -H "X-Redmine-API-Key: YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "project": {
+      "name": "New Project",
+      "identifier": "new-project",
+      "description": "A newly created project.",
+      "is_public": false,
+      "tracker_ids": [1, 2],
+      "enabled_module_names": ["issue_tracking", "time_tracking", "wiki"]
+    }
+  }' \
+  https://redmine.example.com/projects.json
+```
+
+A successful response returns `201 Created` with the new project in the body.
+
+---
+
+## Update project
+
+`PUT /projects/:id.json`
+
+Updates an existing project. Only include fields you want to change.
+
+### Path parameters
+
+<ParamField path="id" type="string" required>
+  The project's numeric ID or identifier string.
+</ParamField>
+
+### Example
+
+```bash
+curl -X PUT \
+  -H "X-Redmine-API-Key: YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "project": {
+      "description": "Updated description.",
+      "is_public": false
+    }
+  }' \
+  https://redmine.example.com/projects/myproject.json
+```
+
+A successful response returns `200 OK`.
+
+---
+
+## Delete project
+
+`DELETE /projects/:id.json`
+
+Deletes a project and all of its data. This action is irreversible.
+
+<Warning>
+  Deleting a project permanently removes all issues, time entries, wiki pages, forums, and files associated with it.
+</Warning>
+
+### Path parameters
+
+<ParamField path="id" type="string" required>
+  The project's numeric ID or identifier string.
+</ParamField>
+
+### Example
+
+```bash
+curl -X DELETE \
+  -H "X-Redmine-API-Key: YOUR_API_KEY" \
+  https://redmine.example.com/projects/myproject.json
+```
+
+A successful response returns `200 OK`.
+
+---
+
+## Archive and unarchive
+
+Archiving a project makes it read-only and hides it from regular navigation.
+
+```bash
+# Archive a project
+curl -X PUT \
+  -H "X-Redmine-API-Key: YOUR_API_KEY" \
+  https://redmine.example.com/projects/myproject/archive.json
+
+# Unarchive a project
+curl -X PUT \
+  -H "X-Redmine-API-Key: YOUR_API_KEY" \
+  https://redmine.example.com/projects/myproject/unarchive.json
+```
+
+<Note>
+  Only administrators can archive and unarchive projects.
+</Note>
+
+## Close and reopen
+
+```bash
+# Close a project
+curl -X PUT \
+  -H "X-Redmine-API-Key: YOUR_API_KEY" \
+  https://redmine.example.com/projects/myproject/close.json
+
+# Reopen a closed project
+curl -X PUT \
+  -H "X-Redmine-API-Key: YOUR_API_KEY" \
+  https://redmine.example.com/projects/myproject/reopen.json
+```

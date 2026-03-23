@@ -1,122 +1,148 @@
 {
   "$schema": "https://mintlify.com/docs.json",
-  "theme": "mint",
-  "name": "Mint Starter Kit",
+  "name": "Redmine",
+  "theme": "linden",
   "colors": {
-    "primary": "#16A34A",
-    "light": "#07C983",
-    "dark": "#15803D"
+    "primary": "#d80605",
+    "light": "#a30404",
+    "dark": "#d80605"
   },
-  "favicon": "/favicon.svg",
+  "favicon": "https://media.brand.dev/47de2f55-eb04-426e-af39-2ae9b1650534.png",
+  "logo": {
+    "light": "https://media.brand.dev/47de2f55-eb04-426e-af39-2ae9b1650534.png",
+    "dark": "https://media.brand.dev/47de2f55-eb04-426e-af39-2ae9b1650534.png"
+  },
+  "navbar": {
+    "primary": {
+      "type": "github",
+      "href": "https://github.com/redmine/redmine"
+    }
+  },
+  "footer": {
+    "socials": {
+      "github": "https://github.com/redmine/redmine"
+    }
+  },
   "navigation": {
     "tabs": [
       {
-        "tab": "Guides",
+        "tab": "User Guide",
         "groups": [
           {
-            "group": "Getting started",
+            "group": "Getting Started",
             "pages": [
-              "index",
-              "quickstart",
-              "development"
+              "introduction",
+              "getting-started/quickstart",
+              "getting-started/concepts"
             ]
           },
           {
-            "group": "Customization",
+            "group": "Core Features",
             "pages": [
-              "essentials/settings",
-              "essentials/navigation"
+              "features/issues",
+              "features/projects",
+              "features/time-tracking",
+              "features/wiki",
+              "features/forums",
+              "features/news",
+              "features/documents",
+              "features/files",
+              "features/calendar-gantt",
+              "features/search"
             ]
           },
           {
-            "group": "Writing content",
+            "group": "Collaboration",
             "pages": [
-              "essentials/markdown",
-              "essentials/code",
-              "essentials/images",
-              "essentials/reusable-snippets"
-            ]
-          },
-          {
-            "group": "AI tools",
-            "pages": [
-              "ai-tools/cursor",
-              "ai-tools/claude-code",
-              "ai-tools/windsurf"
+              "collaboration/watchers",
+              "collaboration/notifications",
+              "collaboration/activity"
             ]
           }
         ]
       },
       {
-        "tab": "API reference",
+        "tab": "Administration",
         "groups": [
           {
-            "group": "API documentation",
+            "group": "Installation",
             "pages": [
-              "api-reference/introduction"
+              "admin/installation",
+              "admin/requirements",
+              "admin/database-setup",
+              "admin/upgrading"
             ]
           },
           {
-            "group": "Endpoint examples",
+            "group": "Configuration",
             "pages": [
-              "api-reference/endpoint/get",
-              "api-reference/endpoint/create",
-              "api-reference/endpoint/delete",
-              "api-reference/endpoint/webhook"
+              "admin/settings",
+              "admin/authentication",
+              "admin/ldap",
+              "admin/email-configuration",
+              "admin/repositories"
+            ]
+          },
+          {
+            "group": "User Management",
+            "pages": [
+              "admin/users",
+              "admin/groups",
+              "admin/roles-permissions"
+            ]
+          },
+          {
+            "group": "Customization",
+            "pages": [
+              "admin/custom-fields",
+              "admin/trackers",
+              "admin/workflows",
+              "admin/issue-statuses",
+              "admin/enumerations"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Developer Guide",
+        "groups": [
+          {
+            "group": "Plugins",
+            "pages": [
+              "developer/plugin-overview",
+              "developer/plugin-tutorial",
+              "developer/plugin-hooks",
+              "developer/plugin-settings"
+            ]
+          },
+          {
+            "group": "Themes",
+            "pages": [
+              "developer/themes-overview",
+              "developer/themes-creating"
+            ]
+          },
+          {
+            "group": "REST API",
+            "pages": [
+              "developer/rest-api-overview",
+              "developer/rest-api-authentication",
+              "developer/rest-api-issues",
+              "developer/rest-api-projects",
+              "developer/rest-api-users",
+              "developer/rest-api-time-entries",
+              "developer/rest-api-wiki"
+            ]
+          },
+          {
+            "group": "Contributing",
+            "pages": [
+              "developer/contributing",
+              "developer/running-tests"
             ]
           }
         ]
       }
-    ],
-    "global": {
-      "anchors": [
-        {
-          "anchor": "Documentation",
-          "href": "https://mintlify.com/docs",
-          "icon": "book-open-cover"
-        },
-        {
-          "anchor": "Blog",
-          "href": "https://mintlify.com/blog",
-          "icon": "newspaper"
-        }
-      ]
-    }
-  },
-  "logo": {
-    "light": "/logo/light.svg",
-    "dark": "/logo/dark.svg"
-  },
-  "navbar": {
-    "links": [
-      {
-        "label": "Support",
-        "href": "mailto:hi@mintlify.com"
-      }
-    ],
-    "primary": {
-      "type": "button",
-      "label": "Dashboard",
-      "href": "https://dashboard.mintlify.com"
-    }
-  },
-  "contextual": {
-    "options": [
-     "copy",
-     "view",
-     "chatgpt",
-     "claude",
-     "perplexity",
-     "mcp",
-     "cursor",
-     "vscode"
-   ]
-  },
-  "footer": {
-    "socials": {
-      "x": "https://x.com/mintlify",
-      "github": "https://github.com/mintlify",
-      "linkedin": "https://linkedin.com/company/mintlify"
-    }
+    ]
   }
 }

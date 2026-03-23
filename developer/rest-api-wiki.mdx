@@ -1,0 +1,245 @@
+---
+title: Wiki API
+description: Read and write Redmine wiki pages via the REST API.
+---
+
+The Wiki API lets you retrieve and manage wiki pages within Redmine projects. Wiki pages are identified by their title within the context of a project's wiki.
+
+<Info>
+  Requests must be authenticated. See [REST API authentication](/developer/rest-api-authentication) for details.
+</Info>
+
+## Endpoints
+
+| Method | Path | Description |
+|--------|------|-------------|
+| `GET` | `/projects/:project_id/wiki/index.json` | List all wiki pages in a project. |
+| `GET` | `/projects/:project_id/wiki/:title.json` | Get a wiki page by title. |
+| `PUT` | `/projects/:project_id/wiki/:title.json` | Create or update a wiki page. |
+| `DELETE` | `/projects/:project_id/wiki/:title.json` | Delete a wiki page. |
+
+<Note>
+  The Wiki API uses `PUT` for both creating and updating pages — if the page does not exist, it is created.
+</Note>
+
+---
+
+## List wiki pages
+
+`GET /projects/:project_id/wiki/index.json`
+
+Returns an index of all wiki pages in the project, ordered alphabetically.
+
+### Path parameters
+
+<ParamField path="project_id" type="string" required>
+  The project's numeric ID or identifier string.
+</ParamField>
+
+### Example
+
+```bash
+curl -H "X-Redmine-API-Key: YOUR_API_KEY" \
+  https://redmine.example.com/projects/myproject/wiki/index.json
+```
+
+### Response
+
+```json
+{
+  "wiki_pages": [
+    {
+      "title": "Wiki",
+      "version": 3,
+      "parent": null,
+      "created_on": "2024-01-20T10:00:00Z",
+      "updated_on": "2024-03-10T15:30:00Z"
+    },
+    {
+      "title": "Installation",
+      "version": 1,
+      "parent": { "title": "Wiki" },
+      "created_on": "2024-02-01T09:00:00Z",
+      "updated_on": "2024-02-01T09:00:00Z"
+    }
+  ]
+}
+```
+
+---
+
+## Get wiki page
+
+`GET /projects/:project_id/wiki/:title.json`
+
+Returns the content and metadata of a single wiki page. You can optionally request a specific historical version.
+
+### Path parameters
+
+<ParamField path="project_id" type="string" required>
+  The project's numeric ID or identifier string.
+</ParamField>
+
+<ParamField path="title" type="string" required>
+  The wiki page title. Spaces should be encoded as `%20` or `_`.
+</ParamField>
+
+### Query parameters
+
+<ParamField query="version" type="number">
+  A specific version number to retrieve. Omit to get the latest version.
+</ParamField>
+
+<ParamField query="include" type="string">
+  Comma-separated list of associations to embed. Valid values: `attachments`.
+</ParamField>
+
+### Examples
+
+```bash
+# Get the latest version of a wiki page
+curl -H "X-Redmine-API-Key: YOUR_API_KEY" \
+  https://redmine.example.com/projects/myproject/wiki/Installation.json
+
+# Get version 2 of a wiki page
+curl -H "X-Redmine-API-Key: YOUR_API_KEY" \
+  "https://redmine.example.com/projects/myproject/wiki/Installation.json?version=2"
+```
+
+### Response fields
+
+<ResponseField name="wiki_page" type="object" required>
+  <Expandable title="wiki_page properties">
+    <ResponseField name="title" type="string">Page title.</ResponseField>
+    <ResponseField name="version" type="number">Current version number. Increments with each save.</ResponseField>
+    <ResponseField name="text" type="string">Raw page content in the configured markup format (Textile or Markdown).</ResponseField>
+    <ResponseField name="author" type="object">User who last edited the page (`id`, `name`).</ResponseField>
+    <ResponseField name="comments" type="string">Edit comment for this version.</ResponseField>
+    <ResponseField name="parent" type="object">Parent page reference (`title`), if the page has a parent.</ResponseField>
+    <ResponseField name="attachments" type="array">File attachments (included when requested).</ResponseField>
+    <ResponseField name="created_on" type="string">ISO 8601 page creation timestamp.</ResponseField>
+    <ResponseField name="updated_on" type="string">ISO 8601 timestamp of the last edit.</ResponseField>
+  </Expandable>
+</ResponseField>
+
+### Example response
+
+```json
+{
+  "wiki_page": {
+    "title": "Installation",
+    "version": 3,
+    "text": "h1. Installation\n\nFollow these steps to install...",
+    "author": { "id": 3, "name": "Jane Smith" },
+    "comments": "Updated prerequisites section",
+    "parent": { "title": "Wiki" },
+    "created_on": "2024-02-01T09:00:00Z",
+    "updated_on": "2024-03-10T15:30:00Z"
+  }
+}
+```
+
+---
+
+## Create or update wiki page
+
+`PUT /projects/:project_id/wiki/:title.json`
+
+Creates a wiki page if it does not exist, or updates an existing page. The authenticated user must have the **Edit wiki pages** permission.
+
+### Path parameters
+
+<ParamField path="project_id" type="string" required>
+  The project's numeric ID or identifier string.
+</ParamField>
+
+<ParamField path="title" type="string" required>
+  The wiki page title to create or update.
+</ParamField>
+
+### Request body
+
+Wrap all fields inside a `wiki_page` object.
+
+<ParamField body="wiki_page.text" type="string" required>
+  The full page content in Textile or Markdown format (depending on your Redmine configuration).
+</ParamField>
+
+<ParamField body="wiki_page.comments" type="string">
+  An edit comment to associate with this version.
+</ParamField>
+
+<ParamField body="wiki_page.version" type="number">
+  The current version number of the page. Include this to enable optimistic locking — if the page has been modified since you fetched it, the update will fail with `409 Conflict`.
+</ParamField>
+
+<ParamField body="wiki_page.parent_title" type="string">
+  Title of the parent wiki page, to set the page hierarchy.
+</ParamField>
+
+### Examples
+
+```bash
+# Create a new wiki page
+curl -X PUT \
+  -H "X-Redmine-API-Key: YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "wiki_page": {
+      "text": "h1. Installation\n\nFollow these steps to install the application.",
+      "comments": "Initial page creation"
+    }
+  }' \
+  https://redmine.example.com/projects/myproject/wiki/Installation.json
+
+# Update an existing wiki page with optimistic locking
+curl -X PUT \
+  -H "X-Redmine-API-Key: YOUR_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "wiki_page": {
+      "text": "h1. Installation\n\nUpdated content.",
+      "comments": "Updated prerequisites section",
+      "version": 3
+    }
+  }' \
+  https://redmine.example.com/projects/myproject/wiki/Installation.json
+```
+
+A successful create returns `201 Created`. A successful update returns `200 OK`.
+
+<Tip>
+  Always include the `version` field when updating pages to prevent overwriting concurrent edits.
+</Tip>
+
+---
+
+## Delete wiki page
+
+`DELETE /projects/:project_id/wiki/:title.json`
+
+Deletes a wiki page and all of its history. The authenticated user must have the **Delete wiki pages** permission.
+
+<Warning>
+  Deleting a wiki page is irreversible and removes all versions of that page.
+</Warning>
+
+### Path parameters
+
+<ParamField path="project_id" type="string" required>
+  The project's numeric ID or identifier string.
+</ParamField>
+
+<ParamField path="title" type="string" required>
+  The title of the wiki page to delete.
+</ParamField>
+
+### Example
+
+```bash
+curl -X DELETE \
+  -H "X-Redmine-API-Key: YOUR_API_KEY" \
+  https://redmine.example.com/projects/myproject/wiki/Installation.json
+```
+
+A successful response returns `200 OK`.
