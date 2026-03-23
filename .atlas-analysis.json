@@ -1,0 +1,161 @@
+{
+  "projectType": "saas",
+  "projectName": "Redmine",
+  "projectDescription": "Redmine is a flexible, open-source project management web application built with Ruby on Rails, featuring issue tracking, wikis, forums, time tracking, and an extensible plugin system.",
+  "theme": "linden",
+  "primaryColor": "#d80605",
+  "lightColor": "#a30404",
+  "darkColor": null,
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "User Guide",
+        "groups": [
+          {
+            "group": "Getting Started",
+            "pages": [
+              "introduction",
+              "getting-started/quickstart",
+              "getting-started/concepts"
+            ]
+          },
+          {
+            "group": "Core Features",
+            "pages": [
+              "features/issues",
+              "features/projects",
+              "features/time-tracking",
+              "features/wiki",
+              "features/forums",
+              "features/news",
+              "features/documents",
+              "features/files",
+              "features/calendar-gantt",
+              "features/search"
+            ]
+          },
+          {
+            "group": "Collaboration",
+            "pages": [
+              "collaboration/watchers",
+              "collaboration/notifications",
+              "collaboration/activity"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Administration",
+        "groups": [
+          {
+            "group": "Installation",
+            "pages": [
+              "admin/installation",
+              "admin/requirements",
+              "admin/database-setup",
+              "admin/upgrading"
+            ]
+          },
+          {
+            "group": "Configuration",
+            "pages": [
+              "admin/settings",
+              "admin/authentication",
+              "admin/ldap",
+              "admin/email-configuration",
+              "admin/repositories"
+            ]
+          },
+          {
+            "group": "User Management",
+            "pages": [
+              "admin/users",
+              "admin/groups",
+              "admin/roles-permissions"
+            ]
+          },
+          {
+            "group": "Customization",
+            "pages": [
+              "admin/custom-fields",
+              "admin/trackers",
+              "admin/workflows",
+              "admin/issue-statuses",
+              "admin/enumerations"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Developer Guide",
+        "groups": [
+          {
+            "group": "Plugins",
+            "pages": [
+              "developer/plugin-overview",
+              "developer/plugin-tutorial",
+              "developer/plugin-hooks",
+              "developer/plugin-settings"
+            ]
+          },
+          {
+            "group": "Themes",
+            "pages": [
+              "developer/themes-overview",
+              "developer/themes-creating"
+            ]
+          },
+          {
+            "group": "REST API",
+            "pages": [
+              "developer/rest-api-overview",
+              "developer/rest-api-authentication",
+              "developer/rest-api-issues",
+              "developer/rest-api-projects",
+              "developer/rest-api-users",
+              "developer/rest-api-time-entries",
+              "developer/rest-api-wiki"
+            ]
+          },
+          {
+            "group": "Contributing",
+            "pages": [
+              "developer/contributing",
+              "developer/running-tests"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Issue tracking with custom fields, workflows, and statuses",
+    "Multi-project support with role-based access control",
+    "Integrated wiki per project",
+    "Discussion forums and news",
+    "Time tracking and reporting",
+    "Gantt chart and calendar views",
+    "Repository browsing (Git, SVN, Mercurial, and more)",
+    "Extensible plugin and theming system",
+    "REST API with OAuth2 support",
+    "LDAP and two-factor authentication",
+    "Email notifications and mail handler",
+    "Webhooks"
+  ],
+  "publicApiSurface": [
+    "GET/POST /issues",
+    "GET/PUT/DELETE /issues/:id",
+    "GET/POST /projects",
+    "GET/PUT/DELETE /projects/:id",
+    "GET/POST /time_entries",
+    "GET/PUT/DELETE /time_entries/:id",
+    "GET/POST /users",
+    "GET/PUT/DELETE /users/:id",
+    "GET/POST /projects/:id/wiki/:title",
+    "GET /projects/:id/memberships",
+    "GET/POST /projects/:id/versions",
+    "Redmine::Plugin.register — plugin registration API",
+    "Redmine::Hook::Listener — hook system for plugins",
+    "Redmine::Activity::Fetcher — activity feed API"
+  ]
+}
